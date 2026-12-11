@@ -1296,10 +1296,28 @@ function findPair(name) {
    読み間違いが登録されていなくても、正しい表記に十分近ければ補正する
    --------------------------------------------------------- */
 const KNOWN_NAMES = [
+  // 読み間違いが確認されている名前（misreads は実際に出た誤読）
   { name: '風裡有雲', misreads: ['風禅有寺'] },
-  { name: 'Kendrick61', misreads: ['Kendricke1'] },
+  { name: 'Kendrick61', misreads: ['Kendricke1', 'Kendrickél', 'Kendricke61', 'Kendrick6i'] },
   { name: '★NURUMAYU★', misreads: ['★NURUMAYUx'] },
   { name: 'MEツAshwathama', misreads: ['MEツAshwatfhama'] },
+  { name: '里洗勒考', misreads: ['里洗勤考'] },
+  { name: '哈哈哈堡垒', misreads: ['哈哈哈堡燈', '哈哈哈堡伙', '哈哈哈堡充', '哈哈哈堡又'] },
+  { name: '貢酒', misreads: ['頁酒'] },
+  { name: '爱•luffy', misreads: ['愛・luffy', '愛•luffy', '爱・luffy', '愛eluffy'] },
+  { name: 'Traveler____454', misreads: ['Traveler454', 'Traveler_454', 'Traveler__454', 'Traveler___454'] },
+  { name: '.MjjM.', misreads: ['MjjM.', 'MjjM'] },
+  { name: 'Eve™', misreads: ['EveTM'] },
+  { name: 'SAYANGKU69', misreads: ['SAYANGKU669'] },
+  { name: 'Wingyi雨', misreads: ['Wingyi二'] },
+  // 同盟メンバー（正しい表記。近い誤読は自動でこの表記に直る）
+  ...['T.Jerry', 'Akiko8', 'Tom.J', 'Morizoh', 'MiLoAiS85', 'baobao8624', 'MRONE', 'nyaji', 'NIANN', 'Nattoh',
+    'bachsin', 'JebatDerhaka', 'pheebhee', 'ひま', 'Chew_Cipet', 'MARCUSPOGI', 'WINGYI', 'Maxine05', 'Miwong',
+    'Kwasong', 'Pocong.', 'Ngyuii', 'KK93BESTY', 'Jennaaa', 'Vianca', '黑貓', 'terabyte', '>TIM<', '風之痕99',
+    'speed5', '魚仔', 'ゴードン', 'Yatdou', 'SeraCrystalVera8', 'Mhylsieee', 'Todayz', 'FourSeasons', 'Purple_96',
+    'KumaPig', 'Jepoyz', 'Rosy.c', 'BahamaLlama', 'Andy2025', 'elliakzurcaled', 'Timwong22', 'honeywhy',
+    '®ukinayo®', 'Preston.', 'Mt.fuji', 'うーぴー', 'Octa07', 'Thenuradlina', 'nano.o', 'Stoperr', 'MakiSachi',
+    'M3galodon', '李安娜', 'Backburnerrr', 'Mob401'].map((name) => ({ name })),
 ];
 function fuzzyKey(s) {
   return String(s || '').normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -1548,6 +1566,15 @@ function getEngine() {
   enginePromise.catch(() => { enginePromise = null; });
   return enginePromise;
 }
+// 中国語（繁体字）の名前用：日本語モデルで読めなかったときだけ使うので、必要になった時点で読み込む（約1.6MB）
+let altPromise = null;
+function getAltWorker() {
+  if (!altPromise) {
+    altPromise = Tesseract.createWorker(['chi_tra', 'eng'], 1);
+    altPromise.catch(() => { altPromise = null; });
+  }
+  return altPromise;
+}
 async function ocrText(worker, canvas, psm) {
   await worker.setParameters({ tessedit_pageseg_mode: String(psm), tessedit_char_whitelist: '', preserve_interword_spaces: '0' });
   const { data } = await worker.recognize(canvas);
@@ -1559,6 +1586,7 @@ async function ocrDigits(worker, canvas) {
 }
 // 名前のOCR：日本語+英語で読み、英数字のみの名前なら英語専用モデルの結果とも比較
 const CJK_RE = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/;
+const CJK_ALL_RE = /[\u3400-\u9fff\uf900-\ufaff]/g; // 漢字
 async function ocrName(engine, canvas) {
   const a = await ocrText(engine.txt, canvas, 7);
   let best = { text: a.text || '', confidence: a.confidence };
@@ -1570,6 +1598,13 @@ async function ocrName(engine, canvas) {
     } finally {
       await engine.num.setParameters({ tessedit_char_whitelist: '0123456789,.' });
     }
+  }
+  // 自信が低いときは繁体字モデルでも読み、明らかに良ければ採用（黑貓・李安娜 などは日本語モデルでは読めない）
+  if (best.confidence < 70) {
+    try {
+      const c = await ocrText(await getAltWorker(), canvas, 7);
+      if ((c.text.match(CJK_ALL_RE) || []).length >= 2 && c.confidence > best.confidence + 10) best = { text: c.text, confidence: c.confidence };
+    } catch (e) { /* 読み込めない場合は日本語モデルの結果のまま */ }
   }
   return best;
 }
