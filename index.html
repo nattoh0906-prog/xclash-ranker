@@ -101,6 +101,10 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .rk:nth-child(3) .day{background:linear-gradient(135deg,#f3c3a0,#c97d4f);color:#3a1a05}
 .rk .day small{display:block;font-size:11px;font-weight:700;opacity:.8}
 .rk .fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px}
+.rk .fields input{padding:10px 9px}
+.rk .fields .pt{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+/* VSは「100,282,117」のように桁が多いので、ポイント欄を広くする（狭い画面では下の@mediaで縦並び） */
+@media (min-width:381px){.ranks.vs .rk .fields{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
 .rk .out{grid-column:2;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#bcd0ff;word-break:break-all}
 .rk .out .sub{color:var(--gold)}
 .rk .out .warn{color:var(--warn);font-family:inherit}
@@ -1403,6 +1407,7 @@ function renderBadge() {
 function renderRanks() {
   const box = $('ranks');
   box.innerHTML = '';
+  box.classList.toggle('vs', state.type === 'vs');
   state.rows.forEach((r, i) => {
     const el = document.createElement('div');
     el.className = 'rk' + (r.low ? ' low' : '');
