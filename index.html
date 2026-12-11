@@ -26,7 +26,7 @@ body{
   padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);
 }
 .wrap{max-width:560px;margin:0 auto;padding:16px}
-header{text-align:center;padding:12px 0 4px}
+header{text-align:center;padding:48px 0 4px}
 header .logo{font-size:12px;letter-spacing:.3em;color:var(--accent);font-weight:700}
 header h1{margin:4px 0 2px;font-size:24px;font-weight:900;letter-spacing:.02em;
   background:linear-gradient(90deg,var(--gold),#fff 50%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -125,6 +125,15 @@ details .inner{padding:0 16px 16px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.bad{background:linear-gradient(135deg,#ff7a8a,#e2445c);color:#fff}
 footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
+/* ---------- 言語切り替え ---------- */
+.langsel{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;z-index:30;display:flex;align-items:center;gap:4px;
+  min-height:40px;padding:0 6px 0 12px;border-radius:99px;background:rgba(34,48,92,.92);border:1px solid #3a4f8f;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:15px}
+.langsel select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:#e9eefc;font:inherit;font-size:14px;
+  font-weight:800;padding:8px 18px 8px 2px;outline:none;max-width:42vw;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,#9aa7cf 50%),linear-gradient(135deg,#9aa7cf 50%,transparent 50%);
+  background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.langsel select option{color:#000}
 /* ---------- ヘルプ ---------- */
 .helpbtn{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:30;min-height:40px;padding:6px 14px;
   border-radius:99px;font-size:14px;background:rgba(34,48,92,.92);border:1px solid #3a4f8f;color:#e9eefc;font-weight:800;
@@ -196,80 +205,81 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
 <div class="wrap">
   <header>
     <div class="logo">X-CLASH · [HuN]</div>
-    <h1>船長アナウンス作成</h1>
-    <p>ランキングのスクショから同盟アナウンスを自動生成</p>
+    <h1 data-i18n="app.title">船長アナウンス作成</h1>
+    <p data-i18n="app.sub">ランキングのスクショから同盟アナウンスを自動生成</p>
   </header>
 
   <!-- STEP 1 -->
   <section class="card" id="uploadCard">
-    <h2><span class="step">1</span>スクリーンショットを読み込む</h2>
-    <p class="hint">「Ptランキング（今週・自分の同盟✔）」または「実力ランキング（寄付・毎週寄付）」の画面を、1位〜7位が映った状態でスクショしてください。<br><button class="linkbtn" type="button" data-open-help>📖 撮り方・使い方を見る</button></p>
+    <h2><span class="step">1</span><span data-i18n="s1.title">スクリーンショットを読み込む</span></h2>
+    <p class="hint"><span data-i18n-html="s1.hint">「Ptランキング（今週・自分の同盟✔）」または「実力ランキング（寄付・毎週寄付）」の画面を、1位〜7位が映った状態でスクショしてください。</span><br><button class="linkbtn" type="button" data-open-help data-i18n="s1.helpLink">📖 撮り方・使い方を見る</button></p>
     <label class="upload" for="file" id="uploadLabel">
       <div class="big">📷</div>
-      <b>画像を選択</b>
-      <span>タップしてカメラロールから選ぶ</span>
+      <b data-i18n="up.select">画像を選択</b>
+      <span data-i18n="up.sub">タップしてカメラロールから選ぶ</span>
     </label>
     <input type="file" id="file" accept="image/*">
-    <div class="progress" id="progress"><div class="bar"><i id="barFill"></i></div><p id="progressText">準備中…</p></div>
+    <div class="progress" id="progress"><div class="bar"><i id="barFill"></i></div><p id="progressText"></p></div>
     <div class="alert" id="alert" role="alert"></div>
-    <div class="thumb" id="thumb" role="button" aria-label="画像を拡大表示"><canvas id="thumbCanvas"></canvas><small>🔍 タップで拡大</small><span class="zoomhint">🔍 タップで閉じる</span></div>
+    <div class="thumb" id="thumb" role="button" data-i18n-aria="zoom.aria" aria-label="画像を拡大表示"><canvas id="thumbCanvas"></canvas><small data-i18n="zoom.in">🔍 タップで拡大</small><span class="zoomhint" data-i18n="zoom.out">🔍 タップで閉じる</span></div>
   </section>
 
   <!-- STEP 2 -->
   <section class="card" id="dateCard">
-    <h2><span class="step">2</span>対象期間</h2>
-    <p class="hint">日曜 11:00 を週の切り替えとして自動計算しています。必要なら調整できます。</p>
+    <h2><span class="step">2</span><span data-i18n="s2.title">対象期間</span></h2>
+    <p class="hint" data-i18n="s2.hint">日曜 11:00 を週の切り替えとして自動計算しています。必要なら調整できます。</p>
     <div class="dates">
-      <div class="period"><small>集計期間（月〜土）</small><b id="periodA">-</b></div>
-      <div class="period"><small>来週の船長期間（月〜日）</small><b id="periodB">-</b></div>
+      <div class="period"><small data-i18n="period.a">集計期間（月〜土）</small><b id="periodA">-</b></div>
+      <div class="period"><small data-i18n="period.b">来週の船長期間（月〜日）</small><b id="periodB">-</b></div>
     </div>
     <div class="row3">
-      <button class="btn btn-ghost" id="prevWeek" type="button">◀ 1週前</button>
-      <button class="btn btn-ghost" id="resetWeek" type="button">自動</button>
-      <button class="btn btn-ghost" id="nextWeek" type="button">1週後 ▶</button>
+      <button class="btn btn-ghost" id="prevWeek" type="button" data-i18n="week.prev">◀ 1週前</button>
+      <button class="btn btn-ghost" id="resetWeek" type="button" data-i18n="week.auto">自動</button>
+      <button class="btn btn-ghost" id="nextWeek" type="button" data-i18n="week.next">1週後 ▶</button>
     </div>
-    <label class="datepick">集計開始日(月)<input type="date" id="mondayInput"></label>
+    <label class="datepick"><span data-i18n="week.monday">集計開始日(月)</span><input type="date" id="mondayInput"></label>
   </section>
 
   <!-- STEP 3 -->
   <section class="card hidden" id="previewCard">
-    <h2><span class="step">3</span>読み取り結果の確認</h2>
+    <h2><span class="step">3</span><span data-i18n="s3.title">読み取り結果の確認</span></h2>
     <p style="margin:-4px 0 10px"><span id="typeBadge" class="badge"></span></p>
-    <p class="hint">名前やポイントが違う場合はタップして直接修正してください。<span style="color:var(--warn)">オレンジ枠</span>は読み取りに自信がない行です。</p>
+    <p class="hint" data-i18n-html="s3.hint">名前やポイントが違う場合はタップして直接修正してください。<span style="color:var(--warn)">オレンジ枠</span>は読み取りに自信がない行です。</p>
     <div class="ranks" id="ranks"></div>
   </section>
 
   <!-- STEP 4 -->
   <section class="card hidden" id="outputCard">
-    <h2><span class="step">4</span>アナウンス</h2>
+    <h2><span class="step">4</span><span data-i18n="s4.title">アナウンス</span></h2>
     <textarea id="output" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-    <p class="hint" style="margin-top:8px">※ 直接編集もできます（表・日付を変更すると再生成されます）</p>
-    <button class="btn btn-gold btn-block btn-xl" id="copyBtn" type="button">📋 アナウンスをコピー</button>
+    <p class="hint" style="margin-top:8px" data-i18n="s4.hint">※ 直接編集もできます（表・日付を変更すると再生成されます）</p>
+    <button class="btn btn-gold btn-block btn-xl" id="copyBtn" type="button" data-i18n="copy.btn">📋 アナウンスをコピー</button>
   </section>
 
   <!-- SUB ACCOUNTS -->
   <details class="card" id="subPanel">
-    <summary>👥 サブアカウント設定 <span class="badge vs" id="pairCount">0</span></summary>
+    <summary><span data-i18n="sub.title">👥 サブアカウント設定</span> <span class="badge vs" id="pairCount">0</span></summary>
     <div class="inner">
-      <p class="hint">ランクインした名前がサブアカウントの場合、<b>サブ名(メイン名)</b> の形式で出力します。変更はこの端末に自動保存されます。</p>
-      <div class="pairhead"><span>サブアカウント</span><span>→</span><span>メインアカウント</span><span></span></div>
+      <p class="hint" data-i18n-html="sub.hint">ランクインした名前がサブアカウントの場合、<b>サブ名(メイン名)</b> の形式で出力します。変更はこの端末に自動保存されます。</p>
+      <div class="pairhead"><span data-i18n="sub.colSub">サブアカウント</span><span>→</span><span data-i18n="sub.colMain">メインアカウント</span><span></span></div>
       <div id="pairs"></div>
       <div class="flex" style="margin-top:8px">
-        <button class="btn btn-ghost" id="addPair" type="button">＋ ペアを追加</button>
-        <button class="btn btn-ghost" id="resetPairs" type="button">初期設定に戻す</button>
+        <button class="btn btn-ghost" id="addPair" type="button" data-i18n="sub.add">＋ ペアを追加</button>
+        <button class="btn btn-ghost" id="resetPairs" type="button" data-i18n="sub.reset">初期設定に戻す</button>
       </div>
     </div>
   </details>
 
-  <button class="btn btn-ghost btn-block" type="button" data-open-help style="margin-top:16px">📖 使い方ガイドを見る</button>
-  <footer>画像はお使いの端末内だけで解析され、外部には送信されません。</footer>
+  <button class="btn btn-ghost btn-block" type="button" data-open-help style="margin-top:16px" data-i18n="guide.btn">📖 使い方ガイドを見る</button>
+  <footer data-i18n="footer">画像はお使いの端末内だけで解析され、外部には送信されません。</footer>
 </div>
-<button class="helpbtn" id="helpBtn" type="button" aria-haspopup="dialog">？ 使い方</button>
+<label class="langsel"><span aria-hidden="true">🌐</span><select id="langSel" data-i18n-aria="lang.aria" aria-label="言語"></select></label>
+<button class="helpbtn" id="helpBtn" type="button" aria-haspopup="dialog" data-i18n="help.btn">？ 使い方</button>
 
 <!-- ===== ヘルプ画面 ===== -->
 <div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
-  <div class="hbar"><b id="helpTitle">📖 使い方ガイド</b><button class="btn btn-ghost" type="button" data-close-help>✕ 閉じる</button></div>
-  <div class="hwrap">
+  <div class="hbar"><b id="helpTitle" data-i18n="help.title">📖 使い方ガイド</b><button class="btn btn-ghost" type="button" data-close-help data-i18n="help.close">✕ 閉じる</button></div>
+  <div class="hwrap" id="helpBody">
 
     <section class="card">
       <h3>🗺️ 全体の流れ</h3>
@@ -395,17 +405,755 @@ WED: Tom.J(T.Jerry) 74.7M
         <li><b>最初の読み込みに時間がかかる</b> … 初回だけ文字認識のデータ（約8MB）を読み込みます。2回目以降は速くなります。Wi-Fi 環境がおすすめです。</li>
         <li><b>画像はどこかに送られる？</b> … 送られません。解析はすべてお使いのスマホの中で行われます。</li>
         <li><b>アナウンスを少し変えたい</b> … アナウンス欄は直接編集できます（ただし表や日付を変えると作り直されます）。</li>
+        <li><b>言語を切り替えたい</b> … 左上の 🌐 メニューから選べます。選んだ言語はこの端末に記憶されます。</li>
       </ul>
     </section>
 
     <button class="btn btn-primary btn-block btn-xl" type="button" data-close-help style="margin-top:16px">✕ 閉じてアプリに戻る</button>
   </div>
 </div>
-<div class="toast" id="toast">コピーしました！</div>
+<div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 'use strict';
+/* =========================================================
+   多言語対応（日本語 / English / 繁體中文 / Bahasa Melayu）
+   ※ アナウンス本文は英語固定（翻訳しない）
+   ========================================================= */
+const LANGS = [
+  { code: 'ja', label: '日本語', html: 'ja' },
+  { code: 'en', label: 'English', html: 'en' },
+  { code: 'zh', label: '繁體中文', html: 'zh-Hant' },
+  { code: 'ms', label: 'Bahasa Melayu', html: 'ms' },
+];
+const LS_LANG = 'xclash-ranker.lang.v1';
+const I18N = {
+  ja: {
+    'doc.title': 'X-Clash 船長アナウンス作成',
+    'app.title': '船長アナウンス作成',
+    'app.sub': 'ランキングのスクショから同盟アナウンスを自動生成',
+    'lang.aria': '言語',
+    'help.btn': '？ 使い方',
+    's1.title': 'スクリーンショットを読み込む',
+    's1.hint': '「Ptランキング（今週・自分の同盟✔）」または「実力ランキング（寄付・毎週寄付）」の画面を、1位〜7位が映った状態でスクショしてください。',
+    's1.helpLink': '📖 撮り方・使い方を見る',
+    'up.select': '画像を選択',
+    'up.sub': 'タップしてカメラロールから選ぶ',
+    'zoom.aria': '画像を拡大表示',
+    'zoom.in': '🔍 タップで拡大',
+    'zoom.out': '🔍 タップで閉じる',
+    's2.title': '対象期間',
+    's2.hint': '日曜 11:00 を週の切り替えとして自動計算しています。必要なら調整できます。',
+    'period.a': '集計期間（月〜土）',
+    'period.b': '来週の船長期間（月〜日）',
+    'week.prev': '◀ 1週前',
+    'week.auto': '自動',
+    'week.next': '1週後 ▶',
+    'week.monday': '集計開始日(月)',
+    's3.title': '読み取り結果の確認',
+    's3.hint': '名前やポイントが違う場合はタップして直接修正してください。<span style="color:var(--warn)">オレンジ枠</span>は読み取りに自信がない行です。',
+    's4.title': 'アナウンス',
+    's4.hint': '※ 直接編集もできます（表・日付を変更すると再生成されます）',
+    'copy.btn': '📋 アナウンスをコピー',
+    'sub.title': '👥 サブアカウント設定',
+    'sub.hint': 'ランクインした名前がサブアカウントの場合、<b>サブ名(メイン名)</b> の形式で出力します。変更はこの端末に自動保存されます。',
+    'sub.colSub': 'サブアカウント',
+    'sub.colMain': 'メインアカウント',
+    'sub.phSub': 'サブ名',
+    'sub.phMain': 'メイン名',
+    'sub.del': '削除',
+    'sub.add': '＋ ペアを追加',
+    'sub.reset': '初期設定に戻す',
+    'sub.confirm': 'サブアカウント設定を初期状態に戻しますか？',
+    'guide.btn': '📖 使い方ガイドを見る',
+    'footer': '画像はお使いの端末内だけで解析され、外部には送信されません。',
+    'help.title': '📖 使い方ガイド',
+    'help.close': '✕ 閉じる',
+    'rank': '{n}位',
+    'aria.name': '{n}位の名前',
+    'aria.pt': '{n}位のポイント',
+    'warn.name': '⚠ 名前が空です',
+    'warn.pt': '⚠ ポイントが空です',
+    'badge.vs': 'VS（Ptランキング）',
+    'badge.don': '寄付（実力ランキング）',
+    'p.load': '画像を読み込み中…',
+    'p.engine': '文字認識エンジンを準備中…（初回のみ数秒〜数十秒）',
+    'p.type': '画面の種類を判定中…',
+    'p.points': 'ポイントを読み取り中…',
+    'p.names': 'プレイヤー名を読み取り中…',
+    'p.done': '完了！',
+    'ok.low': '読み取り完了。{n}件の行が要確認です（オレンジ枠）。内容を確認してください。',
+    'ok.all': '読み取り完了！内容を確認してコピーしてください。',
+    'toast.copied': 'コピーしました！',
+    'toast.copyFail': 'コピーできませんでした。長押しで選択してコピーしてください',
+    'toast.auto': '自動計算に戻しました',
+    'err.notRanking': 'ランキングの画像ではありません。X-ClashのPtランキングまたは実力ランキングのスクリーンショットをアップロードしてください。',
+    'err.vsWeekly': '『今週ランキング』タブに切り替えた状態の画像をアップロードしてください。',
+    'err.vsAlliance': '『自分の同盟』にチェックをつけた状態の画像をアップロードしてください。',
+    'err.donWeekly': '『毎週寄付』タブに切り替えた状態の画像をアップロードしてください。',
+    'err.donTab': '『寄付』のランキング画像をアップロードしてください。',
+    'err.top7': '1位から7位までがすべて映っている画像をアップロードしてください。',
+    'err.unreadable': '画像の文字を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
+    'err.noPoints': 'ポイントの数値を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
+    'err.noName': 'プレイヤー名を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
+    'err.lowRes': '画像の解像度が低すぎます。スマホで撮影したスクリーンショットをそのままアップロードしてください。',
+    'err.load': '画像を開けませんでした。PNG / JPEG のスクリーンショットを選択してください。',
+    'err.engine': '文字認識エンジンの読み込みに失敗しました。通信環境を確認して、もう一度お試しください。',
+    // ヘルプの図（ゲーム画面）の表記
+    'm.ptTitle': 'Ptランキング', 'm.donTitle': '実力ランキング', 'm.myAlliance': '自分の同盟',
+    'm.today': '本日ランキング', 'm.thisWeek': '今週ランキング', 'm.daily': '毎日寄付', 'm.weekly': '毎週寄付',
+    'm.rank': '順位', 'm.player': 'プレイヤー名', 'm.name': '名称', 'm.pt': 'Pt', 'm.weeklyCol': '週間寄付',
+    'm.power': '戦力', 'm.kills': '撃破', 'm.donate': '寄付', 'm.you': 'You',
+  },
+
+  en: {
+    'doc.title': 'X-Clash Captain Announcement',
+    'app.title': 'Captain Announcement',
+    'app.sub': 'Create the alliance announcement from a ranking screenshot',
+    'lang.aria': 'Language',
+    'help.btn': '？ Help',
+    's1.title': 'Load a screenshot',
+    's1.hint': 'Take a screenshot of the <b>Point Ranking</b> (Weekly tab, “My Union” ✔) or the <b>Strength Ranking</b> (Donation tab, Weekly Donation) with ranks #1–#7 visible.',
+    's1.helpLink': '📖 How to take the screenshot',
+    'up.select': 'Choose image',
+    'up.sub': 'Tap to pick from your photos',
+    'zoom.aria': 'Show image full screen',
+    'zoom.in': '🔍 Tap to enlarge',
+    'zoom.out': '🔍 Tap to close',
+    's2.title': 'Period',
+    's2.hint': 'Calculated automatically, with Sunday 11:00 as the start of a new week. You can adjust it if needed.',
+    'period.a': 'Ranking period (Mon–Sat)',
+    'period.b': 'Next week’s captain period (Mon–Sun)',
+    'week.prev': '◀ Prev week',
+    'week.auto': 'Auto',
+    'week.next': 'Next week ▶',
+    'week.monday': 'Start date (Mon)',
+    's3.title': 'Check the results',
+    's3.hint': 'If a name or score is wrong, tap it to fix it. Rows with an <span style="color:var(--warn)">orange border</span> may have been misread.',
+    's4.title': 'Announcement',
+    's4.hint': '* You can edit it directly (it is regenerated when you change the table or the dates).',
+    'copy.btn': '📋 Copy announcement',
+    'sub.title': '👥 Sub-account settings',
+    'sub.hint': 'If a ranked player is a sub-account, it is written as <b>Sub(Main)</b>. Changes are saved automatically on this device.',
+    'sub.colSub': 'Sub-account',
+    'sub.colMain': 'Main account',
+    'sub.phSub': 'Sub name',
+    'sub.phMain': 'Main name',
+    'sub.del': 'Delete',
+    'sub.add': '＋ Add pair',
+    'sub.reset': 'Reset to defaults',
+    'sub.confirm': 'Reset the sub-account settings to the defaults?',
+    'guide.btn': '📖 Open the user guide',
+    'footer': 'Images are analyzed only on your device and are never uploaded.',
+    'help.title': '📖 User guide',
+    'help.close': '✕ Close',
+    'rank': '#{n}',
+    'aria.name': 'Name of #{n}',
+    'aria.pt': 'Points of #{n}',
+    'warn.name': '⚠ Name is empty',
+    'warn.pt': '⚠ Points are empty',
+    'badge.vs': 'VS (Point Ranking)',
+    'badge.don': 'Donation (Strength Ranking)',
+    'p.load': 'Loading image…',
+    'p.engine': 'Preparing text recognition… (first time only, can take up to a minute)',
+    'p.type': 'Detecting the screen type…',
+    'p.points': 'Reading points…',
+    'p.names': 'Reading player names…',
+    'p.done': 'Done!',
+    'ok.low': 'Done. {n} row(s) need checking (orange border). Please review them.',
+    'ok.all': 'Done! Check the results and copy the announcement.',
+    'toast.copied': 'Copied!',
+    'toast.copyFail': 'Couldn’t copy. Long-press the text to select and copy it.',
+    'toast.auto': 'Back to the automatic dates',
+    'err.notRanking': 'This is not a ranking screenshot. Please upload a screenshot of the X-Clash Point Ranking or Strength Ranking.',
+    'err.vsWeekly': 'Please upload a screenshot with the “Weekly” ranking tab selected.',
+    'err.vsAlliance': 'Please upload a screenshot with “My Union” checked.',
+    'err.donWeekly': 'Please upload a screenshot with the “Weekly Donation” tab selected.',
+    'err.donTab': 'Please upload the “Donation” ranking screenshot.',
+    'err.top7': 'Please upload a screenshot that shows every player from #1 to #7.',
+    'err.unreadable': 'Couldn’t read the text in the image. Please upload the original screenshot (not resized or compressed).',
+    'err.noPoints': 'Couldn’t read the points. Please upload the original screenshot (not resized or compressed).',
+    'err.noName': 'Couldn’t read the player names. Please upload the original screenshot (not resized or compressed).',
+    'err.lowRes': 'The image resolution is too low. Please upload the screenshot exactly as taken on your phone.',
+    'err.load': 'Couldn’t open the image. Please choose a PNG or JPEG screenshot.',
+    'err.engine': 'Failed to load the text recognition engine. Check your connection and try again.',
+    'm.ptTitle': 'Point Ranking', 'm.donTitle': 'Strength Ranking', 'm.myAlliance': 'My Union',
+    'm.today': 'Daily Ranking', 'm.thisWeek': 'Weekly', 'm.daily': 'Daily Donation', 'm.weekly': 'Weekly Donation',
+    'm.rank': 'Ranking', 'm.player': 'Player Name', 'm.name': 'Name', 'm.pt': 'Points', 'm.weeklyCol': 'Weekly Donation',
+    'm.power': 'CP', 'm.kills': 'Kill', 'm.donate': 'Donation', 'm.you': 'You',
+  },
+
+  zh: {
+    'doc.title': 'X-Clash 船長公告產生器',
+    'app.title': '船長公告產生器',
+    'app.sub': '從排行榜截圖自動產生聯盟公告',
+    'lang.aria': '語言',
+    'help.btn': '？ 說明',
+    's1.title': '載入截圖',
+    's1.hint': '請截取「<b>積分排名</b>（本週排名・我的聯盟✔）」或「<b>實力排行</b>（捐獻・每週捐獻）」畫面，並確保第1名到第7名都在畫面中。',
+    's1.helpLink': '📖 查看截圖方法・使用說明',
+    'up.select': '選擇圖片',
+    'up.sub': '點擊從相簿選擇',
+    'zoom.aria': '放大顯示圖片',
+    'zoom.in': '🔍 點擊放大',
+    'zoom.out': '🔍 點擊關閉',
+    's2.title': '期間',
+    's2.hint': '以星期日 11:00 作為每週的分界自動計算，必要時可以調整。',
+    'period.a': '統計期間（週一至週六）',
+    'period.b': '下週船長期間（週一至週日）',
+    'week.prev': '◀ 上一週',
+    'week.auto': '自動',
+    'week.next': '下一週 ▶',
+    'week.monday': '起始日（週一）',
+    's3.title': '確認辨識結果',
+    's3.hint': '名稱或分數有誤時，請點擊直接修改。<span style="color:var(--warn)">橘色框</span>表示該行可能辨識有誤。',
+    's4.title': '公告',
+    's4.hint': '※ 也可以直接編輯（修改表格或日期時會重新產生）',
+    'copy.btn': '📋 複製公告',
+    'sub.title': '👥 分身帳號設定',
+    'sub.hint': '上榜的是分身帳號時，會以 <b>分身名(主帳號名)</b> 的格式輸出。變更會自動儲存在此裝置。',
+    'sub.colSub': '分身帳號',
+    'sub.colMain': '主帳號',
+    'sub.phSub': '分身名稱',
+    'sub.phMain': '主帳號名稱',
+    'sub.del': '刪除',
+    'sub.add': '＋ 新增配對',
+    'sub.reset': '恢復預設',
+    'sub.confirm': '要將分身帳號設定恢復為預設嗎？',
+    'guide.btn': '📖 查看使用說明',
+    'footer': '圖片只會在您的裝置上分析，不會傳送到外部。',
+    'help.title': '📖 使用說明',
+    'help.close': '✕ 關閉',
+    'rank': '第{n}名',
+    'aria.name': '第{n}名的名稱',
+    'aria.pt': '第{n}名的分數',
+    'warn.name': '⚠ 名稱為空',
+    'warn.pt': '⚠ 分數為空',
+    'badge.vs': 'VS（積分排名）',
+    'badge.don': '捐獻（實力排行）',
+    'p.load': '正在載入圖片…',
+    'p.engine': '正在準備文字辨識引擎…（僅首次需要數秒至數十秒）',
+    'p.type': '正在判斷畫面類型…',
+    'p.points': '正在讀取分數…',
+    'p.names': '正在讀取玩家名稱…',
+    'p.done': '完成！',
+    'ok.low': '辨識完成。有 {n} 行需要確認（橘色框），請檢查內容。',
+    'ok.all': '辨識完成！請確認內容後複製公告。',
+    'toast.copied': '已複製！',
+    'toast.copyFail': '無法複製，請長按文字選取後複製。',
+    'toast.auto': '已恢復自動計算的日期',
+    'err.notRanking': '這不是排行榜的圖片。請上傳 X-Clash 的 積分排名 或 實力排行 截圖。',
+    'err.vsWeekly': '請上傳已切換到「本週排名」分頁的圖片。',
+    'err.vsAlliance': '請上傳已勾選「我的聯盟」的圖片。',
+    'err.donWeekly': '請上傳已切換到「每週捐獻」分頁的圖片。',
+    'err.donTab': '請上傳「捐獻」的排行圖片。',
+    'err.top7': '請上傳完整顯示第1名到第7名的圖片。',
+    'err.unreadable': '無法辨識圖片中的文字。請上傳未縮小、未壓縮的原始截圖。',
+    'err.noPoints': '無法辨識分數。請上傳未縮小、未壓縮的原始截圖。',
+    'err.noName': '無法辨識玩家名稱。請上傳未縮小、未壓縮的原始截圖。',
+    'err.lowRes': '圖片解析度太低。請直接上傳手機截取的原始圖片。',
+    'err.load': '無法開啟圖片。請選擇 PNG 或 JPEG 截圖。',
+    'err.engine': '文字辨識引擎載入失敗。請確認網路連線後再試一次。',
+    'm.ptTitle': '積分排名', 'm.donTitle': '實力排行', 'm.myAlliance': '我的聯盟',
+    'm.today': '當日排名', 'm.thisWeek': '本週排名', 'm.daily': '每日捐獻', 'm.weekly': '每週捐獻',
+    'm.rank': '排名', 'm.player': '玩家名稱', 'm.name': '名稱', 'm.pt': '積分', 'm.weeklyCol': '週捐獻',
+    'm.power': '戰力', 'm.kills': '擊殺', 'm.donate': '捐獻', 'm.you': 'You',
+  },
+
+  ms: {
+    'doc.title': 'Pengumuman Kapten X-Clash',
+    'app.title': 'Pengumuman Kapten',
+    'app.sub': 'Jana pengumuman pakatan daripada tangkapan skrin kedudukan',
+    'lang.aria': 'Bahasa',
+    'help.btn': '？ Bantuan',
+    's1.title': 'Muat naik tangkapan skrin',
+    's1.hint': 'Ambil tangkapan skrin <b>Kedudukan Mata</b> (tab “Kedudukan” kanan, “Pakatan saya” ✔) atau <b>Kedudukan Kekuatan</b> (tab Derma, Derma Mingguan) dengan kedudukan #1–#7 kelihatan.',
+    's1.helpLink': '📖 Cara mengambil tangkapan skrin',
+    'up.select': 'Pilih imej',
+    'up.sub': 'Ketik untuk memilih dari galeri',
+    'zoom.aria': 'Paparkan imej skrin penuh',
+    'zoom.in': '🔍 Ketik untuk besarkan',
+    'zoom.out': '🔍 Ketik untuk tutup',
+    's2.title': 'Tempoh',
+    's2.hint': 'Dikira secara automatik dengan Ahad 11:00 sebagai permulaan minggu baharu. Anda boleh melaraskannya jika perlu.',
+    'period.a': 'Tempoh kiraan (Isn–Sab)',
+    'period.b': 'Tempoh kapten minggu depan (Isn–Ahd)',
+    'week.prev': '◀ Minggu lalu',
+    'week.auto': 'Auto',
+    'week.next': 'Minggu depan ▶',
+    'week.monday': 'Tarikh mula (Isn)',
+    's3.title': 'Semak keputusan',
+    's3.hint': 'Jika nama atau mata salah, ketik untuk membetulkannya. Baris dengan <span style="color:var(--warn)">bingkai oren</span> mungkin tersalah baca.',
+    's4.title': 'Pengumuman',
+    's4.hint': '* Anda boleh menyuntingnya terus (ia dijana semula apabila jadual atau tarikh diubah).',
+    'copy.btn': '📋 Salin pengumuman',
+    'sub.title': '👥 Tetapan akaun sampingan',
+    'sub.hint': 'Jika pemain yang tersenarai ialah akaun sampingan, ia ditulis sebagai <b>Sampingan(Utama)</b>. Perubahan disimpan secara automatik pada peranti ini.',
+    'sub.colSub': 'Akaun sampingan',
+    'sub.colMain': 'Akaun utama',
+    'sub.phSub': 'Nama sampingan',
+    'sub.phMain': 'Nama utama',
+    'sub.del': 'Padam',
+    'sub.add': '＋ Tambah pasangan',
+    'sub.reset': 'Set semula',
+    'sub.confirm': 'Set semula tetapan akaun sampingan kepada asal?',
+    'guide.btn': '📖 Buka panduan',
+    'footer': 'Imej dianalisis pada peranti anda sahaja dan tidak dihantar ke mana-mana.',
+    'help.title': '📖 Panduan',
+    'help.close': '✕ Tutup',
+    'rank': '#{n}',
+    'aria.name': 'Nama #{n}',
+    'aria.pt': 'Mata #{n}',
+    'warn.name': '⚠ Nama kosong',
+    'warn.pt': '⚠ Mata kosong',
+    'badge.vs': 'VS (Kedudukan Mata)',
+    'badge.don': 'Derma (Kedudukan Kekuatan)',
+    'p.load': 'Memuatkan imej…',
+    'p.engine': 'Menyediakan pengecaman teks… (kali pertama sahaja, sehingga seminit)',
+    'p.type': 'Mengenal pasti jenis skrin…',
+    'p.points': 'Membaca mata…',
+    'p.names': 'Membaca nama pemain…',
+    'p.done': 'Selesai!',
+    'ok.low': 'Selesai. {n} baris perlu disemak (bingkai oren). Sila semak semula.',
+    'ok.all': 'Selesai! Semak keputusan dan salin pengumuman.',
+    'toast.copied': 'Disalin!',
+    'toast.copyFail': 'Gagal menyalin. Tekan lama pada teks untuk memilih dan menyalinnya.',
+    'toast.auto': 'Kembali kepada tarikh automatik',
+    'err.notRanking': 'Ini bukan imej kedudukan. Sila muat naik tangkapan skrin Kedudukan Mata atau Kedudukan Kekuatan X-Clash.',
+    'err.vsWeekly': 'Sila muat naik imej dengan tab “Kedudukan” sebelah kanan (mingguan) dipilih.',
+    'err.vsAlliance': 'Sila muat naik imej dengan “Pakatan saya” ditanda.',
+    'err.donWeekly': 'Sila muat naik imej dengan tab “Derma Mingguan” dipilih.',
+    'err.donTab': 'Sila muat naik imej kedudukan “Derma”.',
+    'err.top7': 'Sila muat naik imej yang menunjukkan semua pemain dari #1 hingga #7.',
+    'err.unreadable': 'Teks dalam imej tidak dapat dibaca. Sila muat naik tangkapan skrin asal (tidak dikecilkan atau dimampatkan).',
+    'err.noPoints': 'Mata tidak dapat dibaca. Sila muat naik tangkapan skrin asal (tidak dikecilkan atau dimampatkan).',
+    'err.noName': 'Nama pemain tidak dapat dibaca. Sila muat naik tangkapan skrin asal (tidak dikecilkan atau dimampatkan).',
+    'err.lowRes': 'Resolusi imej terlalu rendah. Sila muat naik tangkapan skrin asal daripada telefon anda.',
+    'err.load': 'Imej tidak dapat dibuka. Sila pilih tangkapan skrin PNG atau JPEG.',
+    'err.engine': 'Gagal memuatkan enjin pengecaman teks. Semak sambungan internet anda dan cuba lagi.',
+    'm.ptTitle': 'Kedudukan Mata', 'm.donTitle': 'Kedudukan Kekuatan', 'm.myAlliance': 'Pakatan saya',
+    'm.today': 'Kedudukan', 'm.thisWeek': 'Kedudukan', 'm.daily': 'Derma Harian', 'm.weekly': 'Derma Mingguan',
+    'm.rank': 'pangkat', 'm.player': 'Nama Pemain', 'm.name': 'Nama', 'm.pt': 'mata', 'm.weeklyCol': 'Derma Mingguan',
+    'm.power': 'CP', 'm.kills': 'Bunuh', 'm.donate': 'Derma', 'm.you': 'You',
+  },
+};
+
+/* ヘルプ本文（日本語はページ内のHTMLをそのまま使う） */
+const HELP_HTML = {
+  en: `
+    <section class="card">
+      <h3>🗺️ Overview</h3>
+      <p style="margin:0 0 12px">Your announcement is ready in these 4 steps.</p>
+      <ol class="flow">
+        <li><span class="no">1</span><div class="tx"><b>📸 Take a screenshot in the game</b><br>On the right screen and tabs</div></li>
+        <li><span class="no">2</span><div class="tx"><b>📤 Choose the image in this app</b><br>The screen type is detected and ranks #1–#7 are read</div></li>
+        <li><span class="no">3</span><div class="tx"><b>✏️ Check and fix the results</b><br>Correct any misread names or points</div></li>
+        <li><span class="no">4</span><div class="tx"><b>📋 Copy and paste it in the alliance chat</b><br>Copy with one tap</div></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h3>🔎 Find a topic</h3>
+      <p style="margin:0 0 12px">Tap a topic to jump to its explanation.</p>
+      <nav class="toc" aria-label="Help contents">
+        <a href="#h-vs"><span class="ti">⚔️</span>VS ranking screenshot</a>
+        <a href="#h-don"><span class="ti">💰</span>Donation ranking screenshot</a>
+        <a href="#h-check"><span class="ti">✏️</span>Checking and fixing results</a>
+        <a href="#h-date"><span class="ti">📅</span>About the period</a>
+        <a href="#h-sub"><span class="ti">👥</span>Sub-account settings</a>
+        <a href="#h-err"><span class="ti">⚠️</span>If you see an error</a>
+      </nav>
+    </section>
+
+    <section class="card" id="h-vs">
+      <h3>⚔️ Taking the VS ranking (Point Ranking) screenshot</h3>
+      <div class="mocks one"><figure class="mock good" data-mock="vs-ok"><figcaption>✅ Take the screenshot like this</figcaption></figure></div>
+      <ol class="points">
+        <li>Select the <b>“Weekly”</b> tab at the top (the bright blue tab is the selected one).</li>
+        <li>Put a <b style="color:#8ee04a">green check ✔</b> on <b>“My Union”</b> at the top right.</li>
+        <li>Make sure <b>#1 to #7</b> are all on screen (scroll to the very top).</li>
+      </ol>
+      <p>From this screenshot, the announcement shows Pt in <b>millions, like “100.3M”</b>.</p>
+      <div class="mocks">
+        <figure class="mock bad" data-mock="vs-daily"><figcaption>❌ “Daily Ranking” tab is selected</figcaption></figure>
+        <figure class="mock bad" data-mock="vs-nocheck"><figcaption>❌ “My Union” is not checked</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card" id="h-don">
+      <h3>💰 Taking the Donation ranking (Strength Ranking) screenshot</h3>
+      <div class="mocks one"><figure class="mock good" data-mock="don-ok"><figcaption>✅ Take the screenshot like this</figcaption></figure></div>
+      <ol class="points">
+        <li>Select the <b>“Weekly Donation”</b> tab at the top.</li>
+        <li>Select the <b>“Donation”</b> tab at the bottom right (the glowing one is selected).</li>
+        <li>Make sure <b>#1 to #7</b> are all on screen.</li>
+      </ol>
+      <p>From this screenshot, the announcement shows donation points <b>with commas, like “67,870”</b>.</p>
+      <div class="mocks">
+        <figure class="mock bad" data-mock="don-daily"><figcaption>❌ “Daily Donation” is selected</figcaption></figure>
+        <figure class="mock bad" data-mock="don-power"><figcaption>❌ “CP” tab is selected</figcaption></figure>
+      </div>
+      <div class="mocks one"><figure class="mock bad" data-mock="scrolled"><figcaption>❌ Scrolled down, #1 is not visible</figcaption></figure></div>
+      <div class="tip">💡 <b>Your own rank bar</b> at the very bottom (e.g. “11 &nbsp;your name”) is ignored automatically, so it’s fine if it’s in the screenshot.</div>
+    </section>
+
+    <section class="card" id="h-check">
+      <h3>✏️ Checking and fixing the results</h3>
+      <p>When reading is finished, a table for MON–SUN (#1–#7) is shown.</p>
+      <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="day">SUN<small>#7</small></div>
+        <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
+        <div class="out">Kendricke1 58.1M</div>
+      </div>
+      <ul>
+        <li>Rows with an <b style="color:var(--warn)">orange border</b> may have been misread. Please check them carefully.</li>
+        <li><b>Tap a name or score to edit it.</b> The announcement below updates right away.</li>
+        <li>Names you fix are <b>remembered on this device</b>, so the same misreading is corrected automatically next time.</li>
+        <li>Special characters such as ★, Ø and Chinese/Japanese characters are easy to misread, so check them.</li>
+        <li><b>Tap the uploaded image to view it full screen.</b> Green boxes show the points that were read, yellow boxes show the names.</li>
+      </ul>
+      <p style="margin-top:12px">When everything looks right, tap <b>“📋 Copy announcement”</b>. When “Copied!” appears, paste it in the alliance chat.</p>
+      <div class="sample">MON: T.Jerry 100.3M
+TUE: Akiko8 98.4M
+WED: Tom.J(T.Jerry) 74.7M
+…</div>
+    </section>
+
+    <section class="card" id="h-date">
+      <h3>📅 About the period</h3>
+      <p>Dates are calculated automatically, with <b>Sunday 11:00</b> as the start of a new week.</p>
+      <table class="dtbl">
+        <tr><th>When you use the app</th><th>Ranking period (Mon–Sat)</th><th>Next week’s captains (Mon–Sun)</th></tr>
+        <tr><td>Sat 12/12<br>to Sun 12/13 10:59</td><td>12/7 ~ 12/12</td><td>12/14 ~ 12/20</td></tr>
+        <tr><td>Sun 12/13 from 11:00</td><td>12/14 ~ 12/19</td><td>12/21 ~ 12/27</td></tr>
+      </table>
+      <ul style="margin-top:10px">
+        <li>Use <b>◀ Prev week / Next week ▶</b> to move one week at a time.</li>
+        <li>You can also pick a date in <b>Start date (Mon)</b>. If you pick a day other than Monday, the Monday of that week is used.</li>
+        <li>Tap <b>Auto</b> to go back to the automatically calculated dates.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="h-sub">
+      <h3>👥 Sub-account settings</h3>
+      <p>When a sub-account is in the ranking, it is written as <b>Sub(Main)</b>.</p>
+      <div class="sample">WED: Tom.J(T.Jerry) 74.7M</div>
+      <ul>
+        <li>Tap <b>“👥 Sub-account settings”</b> near the bottom of the screen to open it.</li>
+        <li>Add a pair with <b>＋ Add pair</b>, tap a field to edit it, and delete with <b>✕</b>.</li>
+        <li>Settings are <b>saved only on this device (browser)</b>. They are not shared with others.</li>
+        <li>Known pairs are already registered. <b>Reset to defaults</b> restores the original list.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="h-err">
+      <h3>⚠️ If you see an error</h3>
+      <div class="errtbl">
+        <div><b>This is not a ranking screenshot.</b><span>→ Choose a screenshot of the Point Ranking or Strength Ranking screen.</span></div>
+        <div><b>…with the “Weekly” ranking tab selected.</b><span>→ Switch the top tab to “Weekly” and take the screenshot again.</span></div>
+        <div><b>…with “My Union” checked.</b><span>→ Check “My Union” at the top right and take the screenshot again.</span></div>
+        <div><b>…with the “Weekly Donation” tab selected.</b><span>→ Switch the top tab to “Weekly Donation” and take the screenshot again.</span></div>
+        <div><b>Please upload the “Donation” ranking screenshot.</b><span>→ Switch the bottom-right tab to “Donation” and take the screenshot again.</span></div>
+        <div><b>…shows every player from #1 to #7.</b><span>→ Scroll to the very top so that #1 to #7 are visible, and take the screenshot again.</span></div>
+        <div><b>Couldn’t read the text / points</b><span>→ Use the original screenshot without resizing or compression. Images sent through chat apps are often made smaller.</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>❓ FAQ</h3>
+      <ul>
+        <li><b>The first load is slow</b> … The text recognition data (about 8 MB) is downloaded the first time only. It’s faster after that. Wi-Fi is recommended.</li>
+        <li><b>Is my image sent anywhere?</b> … No. Everything is analyzed on your phone.</li>
+        <li><b>I want to change the announcement a little</b> … You can edit the announcement box directly (it is regenerated if you change the table or the dates).</li>
+        <li><b>Changing the language</b> … Use the 🌐 menu at the top left. The choice is remembered on this device.</li>
+      </ul>
+    </section>
+
+    <button class="btn btn-primary btn-block btn-xl" type="button" data-close-help style="margin-top:16px">✕ Close and return to the app</button>`,
+
+  zh: `
+    <section class="card">
+      <h3>🗺️ 整體流程</h3>
+      <p style="margin:0 0 12px">只要這 4 個步驟就能完成公告。</p>
+      <ol class="flow">
+        <li><span class="no">1</span><div class="tx"><b>📸 在遊戲中截圖</b><br>在指定的畫面與分頁截圖</div></li>
+        <li><span class="no">2</span><div class="tx"><b>📤 在本工具選擇圖片</b><br>自動判斷類型並讀取第1〜7名</div></li>
+        <li><span class="no">3</span><div class="tx"><b>✏️ 確認・修改結果</b><br>修正辨識錯誤的名稱或分數</div></li>
+        <li><span class="no">4</span><div class="tx"><b>📋 複製並貼到聯盟聊天</b><br>一鍵複製</div></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h3>🔎 依主題查找</h3>
+      <p style="margin:0 0 12px">點擊即可跳到對應的說明。</p>
+      <nav class="toc" aria-label="說明目錄">
+        <a href="#h-vs"><span class="ti">⚔️</span>VS排行的截圖方法</a>
+        <a href="#h-don"><span class="ti">💰</span>捐獻排行的截圖方法</a>
+        <a href="#h-check"><span class="ti">✏️</span>確認・修改結果</a>
+        <a href="#h-date"><span class="ti">📅</span>關於期間</a>
+        <a href="#h-sub"><span class="ti">👥</span>分身帳號設定</a>
+        <a href="#h-err"><span class="ti">⚠️</span>出現錯誤時</a>
+      </nav>
+    </section>
+
+    <section class="card" id="h-vs">
+      <h3>⚔️ VS排行（積分排名）的截圖方法</h3>
+      <div class="mocks one"><figure class="mock good" data-mock="vs-ok"><figcaption>✅ 以這個狀態截圖</figcaption></figure></div>
+      <ol class="points">
+        <li>上方分頁選擇 <b>「本週排名」</b>（亮藍色的是目前選取的分頁）</li>
+        <li>在右上角的 <b>「我的聯盟」</b> 打上 <b style="color:#8ee04a">綠色勾選 ✔</b></li>
+        <li>讓 <b>第1〜7名</b> 全部顯示在畫面中（捲動到最上方）</li>
+      </ol>
+      <p>使用這張圖片時，公告中的 Pt 會以 <b>「100.3M」這種百萬單位</b> 表示。</p>
+      <div class="mocks">
+        <figure class="mock bad" data-mock="vs-daily"><figcaption>❌ 選到了「當日排名」</figcaption></figure>
+        <figure class="mock bad" data-mock="vs-nocheck"><figcaption>❌「我的聯盟」沒有勾選</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card" id="h-don">
+      <h3>💰 捐獻排行（實力排行）的截圖方法</h3>
+      <div class="mocks one"><figure class="mock good" data-mock="don-ok"><figcaption>✅ 以這個狀態截圖</figcaption></figure></div>
+      <ol class="points">
+        <li>上方分頁選擇 <b>「每週捐獻」</b></li>
+        <li>右下角分頁選擇 <b>「捐獻」</b>（發亮的是目前選取的分頁）</li>
+        <li>讓 <b>第1〜7名</b> 全部顯示在畫面中</li>
+      </ol>
+      <p>使用這張圖片時，公告中的捐獻分數會以 <b>「67,870」這種千分位格式</b> 表示。</p>
+      <div class="mocks">
+        <figure class="mock bad" data-mock="don-daily"><figcaption>❌ 選到了「每日捐獻」</figcaption></figure>
+        <figure class="mock bad" data-mock="don-power"><figcaption>❌ 選到了「戰力」分頁</figcaption></figure>
+      </div>
+      <div class="mocks one"><figure class="mock bad" data-mock="scrolled"><figcaption>❌ 往下捲動後看不到第1名</figcaption></figure></div>
+      <div class="tip">💡 畫面最下方的 <b>自己的排名欄</b>（例如「11 自己的名稱」）會自動忽略，出現在截圖中也沒關係。</div>
+    </section>
+
+    <section class="card" id="h-check">
+      <h3>✏️ 確認・修改辨識結果</h3>
+      <p>辨識完成後，會顯示 MON〜SUN（第1〜7名）的表格。</p>
+      <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="day">SUN<small>第7名</small></div>
+        <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
+        <div class="out">Kendricke1 58.1M</div>
+      </div>
+      <ul>
+        <li><b style="color:var(--warn)">橘色框</b> 的行可能辨識有誤，請特別仔細確認。</li>
+        <li><b>點擊名稱或分數欄即可直接修改</b>，下方的公告會立即更新。</li>
+        <li>修改過的名稱會 <b>記憶在此裝置</b>，下次出現同樣的辨識錯誤時會自動修正。</li>
+        <li>★、Ø、漢字等特殊文字容易辨識錯誤，請特別留意。</li>
+        <li><b>點擊上傳的圖片可全螢幕顯示</b>。綠框是讀取到的分數範圍，黃框是讀取到的名稱範圍。</li>
+      </ul>
+      <p style="margin-top:12px">確認無誤後點擊 <b>「📋 複製公告」</b>，出現「已複製！」後貼到聯盟聊天即可。</p>
+      <div class="sample">MON: T.Jerry 100.3M
+TUE: Akiko8 98.4M
+WED: Tom.J(T.Jerry) 74.7M
+…</div>
+    </section>
+
+    <section class="card" id="h-date">
+      <h3>📅 關於期間</h3>
+      <p>日期會以 <b>星期日 11:00</b> 作為每週的分界自動計算。</p>
+      <table class="dtbl">
+        <tr><th>使用工具的時間</th><th>統計期間（週一至週六）</th><th>下週船長期間（週一至週日）</th></tr>
+        <tr><td>週六 12/12<br>〜 週日 12/13 10:59</td><td>12/7 ~ 12/12</td><td>12/14 ~ 12/20</td></tr>
+        <tr><td>週日 12/13 11:00 之後</td><td>12/14 ~ 12/19</td><td>12/21 ~ 12/27</td></tr>
+      </table>
+      <ul style="margin-top:10px">
+        <li>使用 <b>◀ 上一週 / 下一週 ▶</b> 可以一次移動一週。</li>
+        <li>也可以在 <b>起始日（週一）</b> 的日曆中選擇日期（選擇非週一的日期時，會使用該週的週一）。</li>
+        <li>點擊 <b>自動</b> 會恢復為自動計算的日期。</li>
+      </ul>
+    </section>
+
+    <section class="card" id="h-sub">
+      <h3>👥 分身帳號設定</h3>
+      <p>分身帳號上榜時，會以 <b>分身名(主帳號名)</b> 的格式輸出。</p>
+      <div class="sample">WED: Tom.J(T.Jerry) 74.7M</div>
+      <ul>
+        <li>點擊畫面下方的 <b>「👥 分身帳號設定」</b> 即可開啟。</li>
+        <li>用 <b>＋ 新增配對</b> 新增，點擊欄位編輯，按 <b>✕</b> 刪除。</li>
+        <li>設定 <b>只會儲存在此裝置（瀏覽器）</b>，不會分享給其他人。</li>
+        <li>已知的配對已預先登錄。按 <b>恢復預設</b> 可回到最初的狀態。</li>
+      </ul>
+    </section>
+
+    <section class="card" id="h-err">
+      <h3>⚠️ 出現錯誤時</h3>
+      <div class="errtbl">
+        <div><b>這不是排行榜的圖片。</b><span>→ 請選擇 積分排名 或 實力排行 畫面的截圖。</span></div>
+        <div><b>請上傳已切換到「本週排名」分頁的圖片。</b><span>→ 將上方分頁切換為「本週排名」後重新截圖。</span></div>
+        <div><b>請上傳已勾選「我的聯盟」的圖片。</b><span>→ 勾選右上角的「我的聯盟」後重新截圖。</span></div>
+        <div><b>請上傳已切換到「每週捐獻」分頁的圖片。</b><span>→ 將上方分頁切換為「每週捐獻」後重新截圖。</span></div>
+        <div><b>請上傳「捐獻」的排行圖片。</b><span>→ 將右下角分頁切換為「捐獻」後重新截圖。</span></div>
+        <div><b>請上傳完整顯示第1名到第7名的圖片。</b><span>→ 捲動到最上方，讓第1〜7名都顯示後重新截圖。</span></div>
+        <div><b>無法辨識文字／無法辨識分數</b><span>→ 請使用未縮小、未壓縮的原始截圖。透過聊天軟體傳送的圖片常常會被縮小。</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>❓ 常見問題</h3>
+      <ul>
+        <li><b>第一次載入很慢</b> … 只有第一次會下載文字辨識資料（約 8MB），之後就會變快。建議使用 Wi-Fi。</li>
+        <li><b>圖片會被傳送到其他地方嗎？</b> … 不會。所有分析都在您的手機中進行。</li>
+        <li><b>想稍微修改公告內容</b> … 公告欄可以直接編輯（但修改表格或日期時會重新產生）。</li>
+        <li><b>切換語言</b> … 使用左上角的 🌐 選單。選擇的語言會記憶在此裝置。</li>
+      </ul>
+    </section>
+
+    <button class="btn btn-primary btn-block btn-xl" type="button" data-close-help style="margin-top:16px">✕ 關閉並回到工具</button>`,
+
+  ms: `
+    <section class="card">
+      <h3>🗺️ Gambaran keseluruhan</h3>
+      <p style="margin:0 0 12px">Pengumuman anda siap dalam 4 langkah ini.</p>
+      <ol class="flow">
+        <li><span class="no">1</span><div class="tx"><b>📸 Ambil tangkapan skrin dalam permainan</b><br>Pada skrin dan tab yang betul</div></li>
+        <li><span class="no">2</span><div class="tx"><b>📤 Pilih imej dalam aplikasi ini</b><br>Jenis skrin dikenal pasti dan kedudukan #1–#7 dibaca</div></li>
+        <li><span class="no">3</span><div class="tx"><b>✏️ Semak dan betulkan keputusan</b><br>Betulkan nama atau mata yang tersalah baca</div></li>
+        <li><span class="no">4</span><div class="tx"><b>📋 Salin dan tampal dalam sembang pakatan</b><br>Salin dengan satu ketikan</div></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h3>🔎 Cari topik</h3>
+      <p style="margin:0 0 12px">Ketik topik untuk pergi ke penerangannya.</p>
+      <nav class="toc" aria-label="Kandungan panduan">
+        <a href="#h-vs"><span class="ti">⚔️</span>Tangkapan skrin kedudukan VS</a>
+        <a href="#h-don"><span class="ti">💰</span>Tangkapan skrin kedudukan Derma</a>
+        <a href="#h-check"><span class="ti">✏️</span>Menyemak dan membetulkan keputusan</a>
+        <a href="#h-date"><span class="ti">📅</span>Tentang tempoh</a>
+        <a href="#h-sub"><span class="ti">👥</span>Tetapan akaun sampingan</a>
+        <a href="#h-err"><span class="ti">⚠️</span>Jika ralat dipaparkan</a>
+      </nav>
+    </section>
+
+    <section class="card" id="h-vs">
+      <h3>⚔️ Tangkapan skrin kedudukan VS (Kedudukan Mata)</h3>
+      <div class="mocks one"><figure class="mock good" data-mock="vs-ok"><figcaption>✅ Ambil tangkapan skrin seperti ini</figcaption></figure></div>
+      <ol class="points">
+        <li>Pilih tab <b>“Kedudukan” sebelah kanan</b> (mingguan) di bahagian atas. Kedua-dua tab bernama “Kedudukan”; tab biru terang ialah tab yang dipilih.</li>
+        <li>Letakkan <b style="color:#8ee04a">tanda hijau ✔</b> pada <b>“Pakatan saya”</b> di bahagian atas kanan.</li>
+        <li>Pastikan <b>#1 hingga #7</b> semuanya kelihatan (tatal ke bahagian paling atas).</li>
+      </ol>
+      <p>Daripada imej ini, pengumuman memaparkan Pt dalam <b>juta, contohnya “100.3M”</b>.</p>
+      <div class="mocks">
+        <figure class="mock bad" data-mock="vs-daily"><figcaption>❌ Tab “Kedudukan” kiri (harian) dipilih</figcaption></figure>
+        <figure class="mock bad" data-mock="vs-nocheck"><figcaption>❌ “Pakatan saya” tidak ditanda</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card" id="h-don">
+      <h3>💰 Tangkapan skrin kedudukan Derma (Kedudukan Kekuatan)</h3>
+      <div class="mocks one"><figure class="mock good" data-mock="don-ok"><figcaption>✅ Ambil tangkapan skrin seperti ini</figcaption></figure></div>
+      <ol class="points">
+        <li>Pilih tab <b>“Derma Mingguan”</b> di bahagian atas.</li>
+        <li>Pilih tab <b>“Derma”</b> di bahagian bawah kanan (tab yang bercahaya ialah tab yang dipilih).</li>
+        <li>Pastikan <b>#1 hingga #7</b> semuanya kelihatan.</li>
+      </ol>
+      <p>Daripada imej ini, pengumuman memaparkan mata derma <b>dengan koma, contohnya “67,870”</b>.</p>
+      <div class="mocks">
+        <figure class="mock bad" data-mock="don-daily"><figcaption>❌ “Derma Harian” dipilih</figcaption></figure>
+        <figure class="mock bad" data-mock="don-power"><figcaption>❌ Tab “CP” dipilih</figcaption></figure>
+      </div>
+      <div class="mocks one"><figure class="mock bad" data-mock="scrolled"><figcaption>❌ Ditatal ke bawah, #1 tidak kelihatan</figcaption></figure></div>
+      <div class="tip">💡 <b>Bar kedudukan anda sendiri</b> di bahagian paling bawah (contohnya “11 &nbsp;nama anda”) diabaikan secara automatik, jadi tidak mengapa jika ia ada dalam tangkapan skrin.</div>
+    </section>
+
+    <section class="card" id="h-check">
+      <h3>✏️ Menyemak dan membetulkan keputusan</h3>
+      <p>Selepas bacaan selesai, jadual MON–SUN (#1–#7) dipaparkan.</p>
+      <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="day">SUN<small>#7</small></div>
+        <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
+        <div class="out">Kendricke1 58.1M</div>
+      </div>
+      <ul>
+        <li>Baris dengan <b style="color:var(--warn)">bingkai oren</b> mungkin tersalah baca. Sila semak dengan teliti.</li>
+        <li><b>Ketik nama atau mata untuk menyuntingnya.</b> Pengumuman di bawah dikemas kini serta-merta.</li>
+        <li>Nama yang anda betulkan <b>diingati pada peranti ini</b>, jadi kesilapan yang sama dibetulkan secara automatik pada kali berikutnya.</li>
+        <li>Aksara khas seperti ★, Ø dan aksara Cina/Jepun mudah tersalah baca, jadi semaklah.</li>
+        <li><b>Ketik imej yang dimuat naik untuk melihatnya dalam skrin penuh.</b> Kotak hijau menunjukkan mata yang dibaca, kotak kuning menunjukkan nama.</li>
+      </ul>
+      <p style="margin-top:12px">Apabila semuanya betul, ketik <b>“📋 Salin pengumuman”</b>. Apabila “Disalin!” dipaparkan, tampal dalam sembang pakatan.</p>
+      <div class="sample">MON: T.Jerry 100.3M
+TUE: Akiko8 98.4M
+WED: Tom.J(T.Jerry) 74.7M
+…</div>
+    </section>
+
+    <section class="card" id="h-date">
+      <h3>📅 Tentang tempoh</h3>
+      <p>Tarikh dikira secara automatik dengan <b>Ahad 11:00</b> sebagai permulaan minggu baharu.</p>
+      <table class="dtbl">
+        <tr><th>Masa anda guna aplikasi</th><th>Tempoh kiraan (Isn–Sab)</th><th>Kapten minggu depan (Isn–Ahd)</th></tr>
+        <tr><td>Sab 12/12<br>hingga Ahd 12/13 10:59</td><td>12/7 ~ 12/12</td><td>12/14 ~ 12/20</td></tr>
+        <tr><td>Ahd 12/13 dari 11:00</td><td>12/14 ~ 12/19</td><td>12/21 ~ 12/27</td></tr>
+      </table>
+      <ul style="margin-top:10px">
+        <li>Gunakan <b>◀ Minggu lalu / Minggu depan ▶</b> untuk beralih seminggu demi seminggu.</li>
+        <li>Anda juga boleh memilih tarikh dalam <b>Tarikh mula (Isn)</b>. Jika anda memilih hari selain Isnin, hari Isnin minggu itu akan digunakan.</li>
+        <li>Ketik <b>Auto</b> untuk kembali kepada tarikh yang dikira secara automatik.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="h-sub">
+      <h3>👥 Tetapan akaun sampingan</h3>
+      <p>Apabila akaun sampingan tersenarai, ia ditulis sebagai <b>Sampingan(Utama)</b>.</p>
+      <div class="sample">WED: Tom.J(T.Jerry) 74.7M</div>
+      <ul>
+        <li>Ketik <b>“👥 Tetapan akaun sampingan”</b> berhampiran bahagian bawah skrin untuk membukanya.</li>
+        <li>Tambah pasangan dengan <b>＋ Tambah pasangan</b>, ketik ruangan untuk menyunting, dan padam dengan <b>✕</b>.</li>
+        <li>Tetapan <b>disimpan pada peranti (pelayar) ini sahaja</b>. Ia tidak dikongsi dengan orang lain.</li>
+        <li>Pasangan yang diketahui sudah didaftarkan. <b>Set semula</b> memulihkan senarai asal.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="h-err">
+      <h3>⚠️ Jika ralat dipaparkan</h3>
+      <div class="errtbl">
+        <div><b>Ini bukan imej kedudukan.</b><span>→ Pilih tangkapan skrin Kedudukan Mata atau Kedudukan Kekuatan.</span></div>
+        <div><b>…tab “Kedudukan” sebelah kanan (mingguan) dipilih.</b><span>→ Tukar ke tab “Kedudukan” sebelah kanan di bahagian atas dan ambil tangkapan skrin semula.</span></div>
+        <div><b>…“Pakatan saya” ditanda.</b><span>→ Tandakan “Pakatan saya” di bahagian atas kanan dan ambil tangkapan skrin semula.</span></div>
+        <div><b>…tab “Derma Mingguan” dipilih.</b><span>→ Tukar tab atas kepada “Derma Mingguan” dan ambil tangkapan skrin semula.</span></div>
+        <div><b>Sila muat naik imej kedudukan “Derma”.</b><span>→ Tukar tab bawah kanan kepada “Derma” dan ambil tangkapan skrin semula.</span></div>
+        <div><b>…semua pemain dari #1 hingga #7.</b><span>→ Tatal ke bahagian paling atas supaya #1 hingga #7 kelihatan, dan ambil tangkapan skrin semula.</span></div>
+        <div><b>Teks / mata tidak dapat dibaca</b><span>→ Gunakan tangkapan skrin asal tanpa dikecilkan atau dimampatkan. Imej yang dihantar melalui aplikasi sembang selalunya dikecilkan.</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>❓ Soalan lazim</h3>
+      <ul>
+        <li><b>Muatan pertama lambat</b> … Data pengecaman teks (kira-kira 8 MB) dimuat turun pada kali pertama sahaja. Selepas itu ia lebih pantas. Wi-Fi disyorkan.</li>
+        <li><b>Adakah imej saya dihantar ke mana-mana?</b> … Tidak. Semuanya dianalisis dalam telefon anda.</li>
+        <li><b>Saya mahu mengubah sedikit pengumuman</b> … Anda boleh menyunting kotak pengumuman secara terus (ia dijana semula jika jadual atau tarikh diubah).</li>
+        <li><b>Menukar bahasa</b> … Gunakan menu 🌐 di bahagian atas kiri. Pilihan anda diingati pada peranti ini.</li>
+      </ul>
+    </section>
+
+    <button class="btn btn-primary btn-block btn-xl" type="button" data-close-help style="margin-top:16px">✕ Tutup dan kembali ke aplikasi</button>`,
+};
+
+function detectLang() {
+  try {
+    const saved = localStorage.getItem(LS_LANG);
+    if (saved && I18N[saved]) return saved;
+  } catch (e) { /* ignore */ }
+  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'ja';
+  const l = nav.toLowerCase();
+  if (l.startsWith('ja')) return 'ja';
+  if (l.startsWith('zh')) return 'zh';
+  if (l.startsWith('ms') || l.startsWith('id')) return 'ms';
+  return 'en';
+}
+let LANG = detectLang();
+function t(key, vars) {
+  let s = (I18N[LANG] && I18N[LANG][key]) ?? I18N.ja[key] ?? key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+  return s;
+}
+
 /* =========================================================
    定数・メッセージ
    ========================================================= */
@@ -419,20 +1167,6 @@ const DEFAULT_PAIRS = [
 const LS_PAIRS = 'xclash-ranker.subAccounts.v1';
 const LS_FIXES = 'xclash-ranker.nameFixes.v1';
 const LS_SEEN = 'xclash-ranker.seenDefaults.v1'; // 取り込み済みの初期値（削除したものを復活させないため）
-const MSG = {
-  notRanking: 'ランキングの画像ではありません。X-ClashのPtランキングまたは実力ランキングのスクリーンショットをアップロードしてください。',
-  vsWeekly: '『今週ランキング』タブに切り替えた状態の画像をアップロードしてください。',
-  vsAlliance: '『自分の同盟』にチェックをつけた状態の画像をアップロードしてください。',
-  donWeekly: '『毎週寄付』タブに切り替えた状態の画像をアップロードしてください。',
-  donTab: '『寄付』のランキング画像をアップロードしてください。',
-  top7: '1位から7位までがすべて映っている画像をアップロードしてください。',
-  unreadable: '画像の文字を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
-  noPoints: 'ポイントの数値を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
-  noName: 'プレイヤー名を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
-  lowRes: '画像の解像度が低すぎます。スマホで撮影したスクリーンショットをそのままアップロードしてください。',
-  load: '画像を開けませんでした。PNG / JPEG のスクリーンショットを選択してください。',
-  engine: '文字認識エンジンの読み込みに失敗しました。通信環境を確認して、もう一度お試しください。',
-};
 class UserError extends Error {}
 
 /* =========================================================
@@ -548,6 +1282,7 @@ const KNOWN_NAMES = [
   { name: '風裡有雲', misreads: ['風禅有寺'] },
   { name: 'Kendrick61', misreads: ['Kendricke1'] },
   { name: '★NURUMAYU★', misreads: ['★NURUMAYUx'] },
+  { name: 'MEツAshwathama', misreads: ['MEツAshwatfhama'] },
 ];
 function fuzzyKey(s) {
   return String(s || '').normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -611,10 +1346,10 @@ function renderPairs() {
   state.pairs.forEach((p, i) => {
     const row = document.createElement('div');
     row.className = 'pair';
-    row.innerHTML = `<input type="text" placeholder="サブ名" autocapitalize="off" autocomplete="off" spellcheck="false">
+    row.innerHTML = `<input type="text" placeholder="${t('sub.phSub')}" autocapitalize="off" autocomplete="off" spellcheck="false">
       <span class="arrow">→</span>
-      <input type="text" placeholder="メイン名" autocapitalize="off" autocomplete="off" spellcheck="false">
-      <button class="btn btn-danger" type="button" aria-label="削除">✕</button>`;
+      <input type="text" placeholder="${t('sub.phMain')}" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <button class="btn btn-danger" type="button" aria-label="${t('sub.del')}">✕</button>`;
     const [a, b] = row.querySelectorAll('input');
     a.value = p.sub; b.value = p.main;
     a.addEventListener('input', () => { p.sub = a.value; savePairs(); updatePairCount(); renderRanksOut(); renderOutput(); });
@@ -646,16 +1381,22 @@ function fmtPoints(n) { return state.type === 'vs' ? fmtMillion(n) : fmtComma(n)
 /* =========================================================
    プレビュー表
    ========================================================= */
+function renderBadge() {
+  const badge = $('typeBadge');
+  if (!state.type) return;
+  badge.className = 'badge ' + state.type;
+  badge.textContent = t(state.type === 'vs' ? 'badge.vs' : 'badge.don');
+}
 function renderRanks() {
   const box = $('ranks');
   box.innerHTML = '';
   state.rows.forEach((r, i) => {
     const el = document.createElement('div');
     el.className = 'rk' + (r.low ? ' low' : '');
-    el.innerHTML = `<div class="day">${DAYS[i]}<small>${i + 1}位</small></div>
+    el.innerHTML = `<div class="day">${DAYS[i]}<small>${t('rank', { n: i + 1 })}</small></div>
       <div class="fields">
-        <input type="text" class="nm" aria-label="${i + 1}位の名前" autocapitalize="off" autocomplete="off" spellcheck="false">
-        <input type="text" class="pt" inputmode="numeric" aria-label="${i + 1}位のポイント" autocomplete="off">
+        <input type="text" class="nm" aria-label="${t('aria.name', { n: i + 1 })}" autocapitalize="off" autocomplete="off" spellcheck="false">
+        <input type="text" class="pt" inputmode="numeric" aria-label="${t('aria.pt', { n: i + 1 })}" autocomplete="off">
       </div>
       <div class="out"></div>`;
     const nm = el.querySelector('.nm'), pt = el.querySelector('.pt');
@@ -675,8 +1416,8 @@ function renderRankOut(el, r) {
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let html = p ? `${esc(p.sub.trim())}<span class="sub">(${esc(p.main.trim())})</span>` : esc(n || '');
   html += ' ' + esc(fmtPoints(r.points));
-  if (!n) html += ' <span class="warn">⚠ 名前が空です</span>';
-  if (r.points == null) html += ' <span class="warn">⚠ ポイントが空です</span>';
+  if (!n) html += ` <span class="warn">${t('warn.name')}</span>`;
+  if (r.points == null) html += ` <span class="warn">${t('warn.pt')}</span>`;
   out.innerHTML = html;
 }
 function renderRanksOut() {
@@ -732,12 +1473,20 @@ function toast(msg, bad = false) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
 }
-function showAlert(kind, msg) { const a = $('alert'); a.className = 'alert ' + kind; a.textContent = msg; }
-function hideAlert() { const a = $('alert'); a.className = 'alert'; a.textContent = ''; }
-function setProgress(p, text) {
+// 表示中のメッセージはキーで保持し、言語切り替え時に描き直す
+let alertState = null, progressKey = null;
+function showAlert(kind, key, vars) { alertState = { kind, key, vars }; renderAlert(); }
+function hideAlert() { alertState = null; renderAlert(); }
+function renderAlert() {
+  const a = $('alert');
+  if (!alertState) { a.className = 'alert'; a.textContent = ''; return; }
+  a.className = 'alert ' + alertState.kind;
+  a.textContent = t(alertState.key, alertState.vars);
+}
+function setProgress(p, key) {
   $('progress').style.display = 'block';
   $('barFill').style.width = Math.max(0, Math.min(100, p)) + '%';
-  if (text) $('progressText').textContent = text;
+  if (key) { progressKey = key; $('progressText').textContent = t(key); }
 }
 function hideProgress() { $('progress').style.display = 'none'; }
 async function copyText(t) {
@@ -763,7 +1512,7 @@ let engineProgress = 0;
 function getEngine() {
   if (enginePromise) return enginePromise;
   enginePromise = (async () => {
-    if (typeof Tesseract === 'undefined') throw new UserError(MSG.engine);
+    if (typeof Tesseract === 'undefined') throw new UserError('engine');
     const logger = (m) => {
       if (m && typeof m.progress === 'number' && /load|initializ/i.test(m.status || '')) {
         engineProgress = m.progress;
@@ -819,7 +1568,7 @@ function loadImage(file) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => resolve({ img, url });
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new UserError(MSG.load)); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new UserError('load')); };
     img.src = url;
   });
 }
@@ -844,7 +1593,7 @@ function otsu(lums) {
 class Analyzer {
   constructor(img) {
     let W = img.naturalWidth, H = img.naturalHeight;
-    if (W < 360 || H < 600) throw new UserError(MSG.lowRes);
+    if (W < 360 || H < 600) throw new UserError('lowRes');
     const f = W > 1440 ? 1290 / W : 1;
     W = Math.round(W * f); H = Math.round(H * f);
     const c = document.createElement('canvas');
@@ -957,6 +1706,22 @@ class Analyzer {
     }
     return lines;
   }
+  // 文字に頼らない種類判定：1位(金)と2位の行の間のすき間の色で判断
+  // （VS＝白っぽいパネル、寄付＝濃い青の背景）
+  layoutType(tabY) {
+    const { W, H, u } = this;
+    const lines = this.textLines(0.70 * W, 0.958 * W, tabY + 40 * u, H - 1)
+      .filter((l) => l.h >= 11 * u && l.h <= 60 * u && l.x1 - l.x0 > 25 * u);
+    for (const l of lines) Object.assign(l, this.rowClass(l.yc));
+    const cards = lines.filter((l) => l.cls !== 'other');
+    if (cards.length < 7 || cards[0].cls !== 'gold') return null;
+    const mid = (cards[0].yc + cards[1].yc) / 2;
+    const g = this.stats(0.958 * W, mid - 4 * u, 0.975 * W, mid + 4 * u);
+    this.debug.gapLum = g.l;
+    if (g.l > 200) return 'vs';
+    if (g.l < 150) return 'don';
+    return null;
+  }
   // 行の背景色を分類
   rowClass(yc) {
     const u = this.u;
@@ -971,10 +1736,10 @@ class Analyzer {
 
   async run(engine, progress) {
     const { W, H, u } = this;
-    if (H / W < 1.4) throw new UserError(MSG.notRanking);
+    if (H / W < 1.4) throw new UserError('notRanking');
 
     /* ---- 1. 上部の見出し・タブをOCRして種類判定 ---- */
-    progress(30, '画面の種類を判定中…');
+    progress(30, 'p.type');
     const topH = Math.min(H - 1, Math.round(430 * u));
     const top = this.crop(0, 0, W - 1, topH, { mode: 'light', scale: 1 });
     const topData = await ocrText(engine.txt, top.canvas, 11);
@@ -985,19 +1750,28 @@ class Analyzer {
     const allTop = topLines.map((l) => l.text).join('|');
     this.debug.topText = allTop;
     const score = (keys) => keys.reduce((s, k) => s + (allTop.includes(k) ? 1 : 0), 0);
-    const vsScore = score(['Pt', 'PT', '本日', '今週', 'プレイヤ', 'レイヤー', '同盟', '自分']);
-    const donScore = score(['実力', '寄付', '毎日', '毎週', '名称', '週間', '寄']);
+    // 日本語・英語・中国語（繁体字）・マレー語のゲーム表記
+    const vsScore = score(['Pt', 'PT', '本日', '今週', 'プレイヤ', 'レイヤー', '同盟', '自分',
+      'Point', 'Union', 'Player', '積分', '聯盟', '玩家', 'Pakatan', 'Pemain']);
+    const donScore = score(['実力', '寄付', '毎日', '毎週', '名称', '週間', '寄',
+      'Strength', 'Donat', '實力', '捐', 'Kekuatan', 'Derma']);
     this.debug.scores = { vsScore, donScore };
-    if (vsScore === 0 && donScore === 0) throw new UserError(MSG.notRanking);
-    const type = vsScore >= donScore ? 'vs' : 'don';
-    this.type = type;
-
     // タブの位置（OCR結果から。なければ見出しからの相対位置）
-    const tabLine = topLines.find((l) => /本日|今週|毎日|毎週|日ラン|週ラン|日寄|週寄/.test(l.text));
-    const titleLine = topLines.find((l) => /Pt|実力/.test(l.text) && /ラン|ング/.test(l.text));
+    const tabLine = topLines.find((l) => l.yc > 150 * u && l.yc < 285 * u &&
+      /本日|今週|毎日|毎週|日ラン|週ラン|日寄|週寄|Daily|Weekly|當日|本週|每日|每週|Harian|Mingguan/i.test(l.text));
+    const titleLine = topLines.find((l) => l.yc < 180 * u &&
+      (/(Pt|実力).*(ラン|ング)/.test(l.text) || /Point|Strength|積分|實力|Kedudukan/i.test(l.text)));
     let tabY = tabLine ? tabLine.yc : titleLine ? titleLine.yc + 103 * u : 232 * u;
     if (tabLine && titleLine && tabLine.yc <= titleLine.yc) tabY = titleLine.yc + 103 * u;
     this.debug.tabY = tabY;
+
+    // 日本語の文字で判定できない場合（ゲームの表示言語が日本語以外など）は画面の配置・色で判定
+    let type = null;
+    if (vsScore || donScore) type = vsScore >= donScore ? 'vs' : 'don';
+    else type = this.layoutType(tabY);
+    this.debug.type = type;
+    if (!type) throw new UserError('notRanking');
+    this.type = type;
 
     /* ---- 2. タブ・チェックの判定（色解析） ---- */
     const tabSide = () => {
@@ -1013,10 +1787,10 @@ class Analyzer {
 
     if (type === 'vs') {
       const side = tabSide();
-      if (side === 'left') throw new UserError(MSG.vsWeekly);
+      if (side === 'left') throw new UserError('vsWeekly');
       if (side !== 'right') {
-        if (/本日/.test(allTop) && !/今週/.test(allTop)) throw new UserError(MSG.vsWeekly);
-        throw new UserError(MSG.unreadable);
+        if (/本日/.test(allTop) && !/今週/.test(allTop)) throw new UserError('vsWeekly');
+        throw new UserError('unreadable');
       }
       // 右上の「自分の同盟」チェック（緑）
       const yMax = Math.max(40 * u, tabY - 45 * u);
@@ -1027,7 +1801,7 @@ class Analyzer {
         if (g > 160 && b < 130 && g - b > 80 && g - r > 10) green++;
       }
       this.debug.green = green;
-      if (green < 60 * u * u) throw new UserError(MSG.vsAlliance);
+      if (green < 60 * u * u) throw new UserError('vsAlliance');
     } else {
       // 下部タブ（戦力 / 撃破 / 寄付）：選択中のアイコンは明るい
       const xs = [0.578, 0.747, 0.915];
@@ -1042,25 +1816,25 @@ class Analyzer {
       });
       this.debug.nav = best;
       const other = Math.max(best[0], best[1]);
-      if (other > 150 && other - best[2] > 35) throw new UserError(MSG.donTab);
+      if (other > 150 && other - best[2] > 35) throw new UserError('donTab');
       if (!(best[2] > 150 && best[2] - other > 35)) {
-        if (!/週間寄付|間寄付|日間寄付/.test(allTop)) throw new UserError(MSG.donTab);
+        if (!/週間寄付|間寄付|日間寄付|週捐獻|WeeklyDonation|DermaMingguan/i.test(allTop)) throw new UserError('donTab');
       }
       const side = tabSide();
-      if (side === 'left') throw new UserError(MSG.donWeekly);
+      if (side === 'left') throw new UserError('donWeekly');
       if (side !== 'right') {
-        if (/毎日/.test(allTop) && !/毎週/.test(allTop)) throw new UserError(MSG.donWeekly);
-        throw new UserError(MSG.unreadable);
+        if (/毎日/.test(allTop) && !/毎週/.test(allTop)) throw new UserError('donWeekly');
+        throw new UserError('unreadable');
       }
     }
 
     /* ---- 3. ポイント列の行検出 ---- */
-    progress(45, 'ポイントを読み取り中…');
+    progress(45, 'p.points');
     const yStart = tabY + 40 * u;
     const px0 = 0.70 * W, px1 = 0.958 * W;
     let lines = this.textLines(px0, px1, yStart, H - 1)
       .filter((l) => l.h >= 11 * u && l.h <= 60 * u && l.x1 - l.x0 > 25 * u);
-    if (!lines.length) throw new UserError(MSG.top7);
+    if (!lines.length) throw new UserError('top7');
     const medH = lines.map((l) => l.h).sort((a, b) => a - b)[Math.floor(lines.length / 2)];
     lines = lines.filter((l) => l.h >= medH * 0.75 && l.h <= medH * 1.6);
     // 背景色でカード上の行に限定
@@ -1074,8 +1848,8 @@ class Analyzer {
       const last = lines[lines.length - 1];
       if (last.cls === 'blue') selfLine = lines.pop();
     }
-    if (!lines.length || lines[0].cls !== 'gold') throw new UserError(MSG.top7);
-    if (lines.length < 7) throw new UserError(MSG.top7);
+    if (!lines.length || lines[0].cls !== 'gold') throw new UserError('top7');
+    if (lines.length < 7) throw new UserError('top7');
 
     // 数字をOCR
     const readDigits = async (l) => {
@@ -1110,22 +1884,22 @@ class Analyzer {
       }
       rows.push(p);
     }
-    if (rows.length < 7) throw new UserError(MSG.top7);
+    if (rows.length < 7) throw new UserError('top7');
     const top7 = rows.slice(0, 7);
     const diffs = [];
     for (let i = 1; i < 7; i++) diffs.push(top7[i].yc - top7[i - 1].yc);
     const pitch = diffs.slice().sort((a, b) => a - b)[3];
-    if (diffs.some((d) => d > pitch * 1.5)) throw new UserError(MSG.noPoints);
-    if (top7.some((r) => r.val == null)) throw new UserError(MSG.noPoints);
-    if (top7[1].cls === 'gold' || top7[2].cls === 'gold') throw new UserError(MSG.unreadable);
+    if (diffs.some((d) => d > pitch * 1.5)) throw new UserError('noPoints');
+    if (top7.some((r) => r.val == null)) throw new UserError('noPoints');
+    if (top7[1].cls === 'gold' || top7[2].cls === 'gold') throw new UserError('unreadable');
     // 4〜7位に「自分の枠」が混ざっている＝7位が自分の枠に隠れている
     for (let i = 3; i < 7; i++) {
-      if (top7[i].cls === 'blue' && !(selfLine && selfLine.val === top7[i].val)) throw new UserError(MSG.top7);
+      if (top7[i].cls === 'blue' && !(selfLine && selfLine.val === top7[i].val)) throw new UserError('top7');
     }
     this.debug.points = top7.map((r) => r.raw);
 
     /* ---- 4. 名前の読み取り ---- */
-    progress(66, 'プレイヤー名を読み取り中…');
+    progress(66, 'p.names');
     const out = [];
     for (let i = 0; i < 7; i++) {
       const r = top7[i];
@@ -1160,7 +1934,7 @@ class Analyzer {
       out.push({ name, ocrName: rawName, dictHit: !!dictName(rawName), nameConf: conf, points: r.val, ptConf: r.conf, wellFormed: r.wellFormed, box: r });
       progress(66 + (i + 1) / 7 * 32);
     }
-    if (out.some((o) => !o.name)) throw new UserError(MSG.noName);
+    if (out.some((o) => !o.name)) throw new UserError('noName');
     this.debug.names = out.map((o) => o.name);
     return { type, rows: out };
   }
@@ -1227,15 +2001,15 @@ async function handleFile(file) {
   let url = null;
   let poll = null;
   try {
-    setProgress(3, '画像を読み込み中…');
+    setProgress(3, 'p.load');
     const loaded = await loadImage(file);
     url = loaded.url;
     const an = new Analyzer(loaded.img);
     drawThumb(an, null);
-    setProgress(6, '文字認識エンジンを準備中…（初回のみ数秒〜数十秒）');
+    setProgress(6, 'p.engine');
     poll = setInterval(() => setProgress(6 + engineProgress * 20), 250);
     let engine;
-    try { engine = await getEngine(); } catch (e) { throw e instanceof UserError ? e : new UserError(MSG.engine); }
+    try { engine = await getEngine(); } catch (e) { throw e instanceof UserError ? e : new UserError('engine'); }
     clearInterval(poll); poll = null;
     window.__debug = an.debug;
     const result = await an.run(engine, setProgress);
@@ -1249,15 +2023,15 @@ async function handleFile(file) {
     });
     const badge = $('typeBadge');
     badge.className = 'badge ' + result.type;
-    badge.textContent = result.type === 'vs' ? 'VS（Ptランキング）' : '寄付（実力ランキング）';
+    renderBadge();
     renderRanks();
     renderOutput();
     $('previewCard').classList.remove('hidden');
     $('outputCard').classList.remove('hidden');
-    setProgress(100, '完了！');
+    setProgress(100, 'p.done');
     const lowCount = state.rows.filter((r) => r.low).length;
-    if (lowCount) showAlert('warn', `読み取り完了。${lowCount}件の行が要確認です（オレンジ枠）。内容を確認してください。`);
-    else showAlert('ok', '読み取り完了！内容を確認してコピーしてください。');
+    if (lowCount) showAlert('warn', 'ok.low', { n: lowCount });
+    else showAlert('ok', 'ok.all');
     setTimeout(hideProgress, 600);
     setTimeout(() => $('previewCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
   } catch (e) {
@@ -1265,7 +2039,7 @@ async function handleFile(file) {
     if (poll) clearInterval(poll);
     hideProgress();
     state.type = null; state.rows = [];
-    showAlert('err', e instanceof UserError ? e.message : MSG.unreadable);
+    showAlert('err', 'err.' + (e instanceof UserError ? e.message : 'unreadable'));
   } finally {
     if (url) URL.revokeObjectURL(url);
     $('uploadLabel').style.pointerEvents = '';
@@ -1284,6 +2058,12 @@ function setZoom(on) {
 /* =========================================================
    ヘルプ画面（ゲーム画面の図解はSVGで描画）
    ========================================================= */
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+// 文字幅の目安（全角=1、半角=0.6）から収まるフォントサイズを返す
+function fitSize(text, maxW, base) {
+  const w = [...String(text)].reduce((a, ch) => a + (/[\u0000-\u024f]/.test(ch) ? 0.6 : 1), 0);
+  return Math.max(5, Math.min(base, +(maxW / Math.max(1, w)).toFixed(1)));
+}
 function mockSVG(o) {
   const vs = o.type === 'vs';
   const NAMES = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel', 'India', 'Juliet'];
@@ -1294,22 +2074,22 @@ function mockSVG(o) {
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 480" font-family="-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif">`;
   s += `<defs><clipPath id="cl-${o.id}"><rect x="0" y="90" width="240" height="346"/></clipPath></defs>`;
   s += `<rect width="240" height="480" rx="22" fill="#1f6496"/>`;
-  s += `<text x="${vs ? 92 : 120}" y="31" fill="#e8f4ff" font-size="${vs ? 14 : 15}" font-weight="800" text-anchor="middle">${vs ? 'Ptランキング' : '実力ランキング'}</text>`;
+  s += `<text x="${vs ? 92 : 120}" y="31" fill="#e8f4ff" font-size="${fitSize(t(vs ? 'm.ptTitle' : 'm.donTitle'), vs ? 96 : 200, vs ? 14 : 15)}" font-weight="800" text-anchor="middle">${esc(t(vs ? 'm.ptTitle' : 'm.donTitle'))}</text>`;
   if (vs) {
-    s += `<text x="206" y="31" fill="#fff" font-size="8.5" font-weight="800" text-anchor="end">自分の同盟</text>`;
+    s += `<text x="206" y="31" fill="#fff" font-size="${fitSize(t('m.myAlliance'), 58, 8.5)}" font-weight="800" text-anchor="end">${esc(t('m.myAlliance'))}</text>`;
     s += `<rect x="210" y="19" width="16" height="16" rx="3" fill="#14284a" stroke="#4a7fb5"/>`;
     if (o.checked !== false) s += `<path d="M213 27 l4 4 l7 -9" stroke="#b6e33a" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
   const weekly = o.tab !== 'daily';
   const tl = vs ? [4, 118] : [40, 118], tr = vs ? [122, 236] : [122, 200];
-  const tabTxt = vs ? ['本日ランキング', '今週ランキング'] : ['毎日寄付', '毎週寄付'];
+  const tabTxt = vs ? [t('m.today'), t('m.thisWeek')] : [t('m.daily'), t('m.weekly')];
   s += `<rect x="${tl[0]}" y="46" width="${tl[1] - tl[0]}" height="24" rx="6" fill="${weekly ? '#5a7d9c' : '#2e98e8'}"/>`;
   s += `<rect x="${tr[0]}" y="46" width="${tr[1] - tr[0]}" height="24" rx="6" fill="${weekly ? '#2e98e8' : '#5a7d9c'}"/>`;
-  s += `<text x="${(tl[0] + tl[1]) / 2}" y="62" fill="#fff" font-size="10" font-weight="800" text-anchor="middle" opacity="${weekly ? .75 : 1}">${tabTxt[0]}</text>`;
-  s += `<text x="${(tr[0] + tr[1]) / 2}" y="62" fill="#fff" font-size="10" font-weight="800" text-anchor="middle" opacity="${weekly ? 1 : .75}">${tabTxt[1]}</text>`;
+  s += `<text x="${(tl[0] + tl[1]) / 2}" y="62" fill="#fff" font-size="${fitSize(tabTxt[0], tl[1] - tl[0] - 8, 10)}" font-weight="800" text-anchor="middle" opacity="${weekly ? .75 : 1}">${esc(tabTxt[0])}</text>`;
+  s += `<text x="${(tr[0] + tr[1]) / 2}" y="62" fill="#fff" font-size="${fitSize(tabTxt[1], tr[1] - tr[0] - 8, 10)}" font-weight="800" text-anchor="middle" opacity="${weekly ? 1 : .75}">${esc(tabTxt[1])}</text>`;
   s += `<rect x="0" y="90" width="240" height="346" fill="${vs ? '#eef3f8' : '#2b6087'}"/>`;
   s += `<rect x="4" y="74" width="232" height="15" rx="4" fill="#2f7fd6"/>`;
-  s += `<text x="20" y="85" fill="#fff" font-size="8" font-weight="700">順位</text><text x="110" y="85" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">${vs ? 'プレイヤー名' : '名称'}</text><text x="226" y="85" fill="#fff" font-size="8" font-weight="700" text-anchor="end">${vs ? 'Pt' : '週間寄付'}</text>`;
+  s += `<text x="20" y="85" fill="#fff" font-size="8" font-weight="700">${esc(t('m.rank'))}</text><text x="110" y="85" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">${esc(t(vs ? 'm.player' : 'm.name'))}</text><text x="222" y="85" fill="#fff" font-size="${fitSize(t(vs ? 'm.pt' : 'm.weeklyCol'), 56, 8)}" font-weight="700" text-anchor="end">${esc(t(vs ? 'm.pt' : 'm.weeklyCol'))}</text>`;
   const start = o.startRank || 1, offset = o.startRank ? -16 : 0;
   s += `<g clip-path="url(#cl-${o.id})">`;
   for (let k = 0; k < 9; k++) {
@@ -1331,7 +2111,7 @@ function mockSVG(o) {
   s += `<rect x="3" y="${sy}" width="234" height="38" rx="7" fill="#97cfee" stroke="#3c8fd8" stroke-width="2"/>`;
   s += `<text x="22" y="${sy + 24}" fill="#1d5fa8" font-size="14" font-weight="900" text-anchor="middle">${vs ? 13 : 11}</text>`;
   s += `<rect x="38" y="${sy + 5}" width="28" height="28" rx="5" fill="#c0612b" stroke="#fff" stroke-width="1.5"/>`;
-  s += `<text x="${vs ? 72 : 88}" y="${sy + (vs ? 18 : 23)}" fill="#1f3f66" font-size="10" font-weight="800">You</text>`;
+  s += `<text x="${vs ? 72 : 88}" y="${sy + (vs ? 18 : 23)}" fill="#1f3f66" font-size="10" font-weight="800">${esc(t('m.you'))}</text>`;
   if (!vs) s += `<rect x="70" y="${sy + 12}" width="15" height="13" rx="3" fill="#f5b93a"/><text x="77.5" y="${sy + 22}" fill="#7a3d00" font-size="7.5" font-weight="900" text-anchor="middle">R5</text>`;
   s += `<text x="228" y="${sy + 23}" fill="#1f3f66" font-size="10" font-weight="800" text-anchor="end">${vs ? '37,354,267' : '33,330'}</text>`;
   // 下部
@@ -1339,10 +2119,10 @@ function mockSVG(o) {
   s += `<path d="M14 452 l10 -7 v4 h12 v6 h-12 v4z" fill="#8fd0ff"/>`;
   if (!vs) {
     const sel = o.nav || 2;
-    ['戦力', '撃破', '寄付'].forEach((t, i) => {
+    [t('m.power'), t('m.kills'), t('m.donate')].forEach((label, i) => {
       const cx = 140 + i * 36, on = i === sel;
       s += `<rect x="${cx - 11}" y="442" width="22" height="22" rx="4" transform="rotate(45 ${cx} 453)" fill="${on ? '#d4eef9' : '#1f6a99'}" stroke="${on ? '#fff' : '#2c86bf'}"/>`;
-      s += `<text x="${cx}" y="476" fill="#fff" font-size="7.5" font-weight="800" text-anchor="middle">${t}</text>`;
+      s += `<text x="${cx}" y="476" fill="#fff" font-size="${fitSize(label, 34, 7.5)}" font-weight="800" text-anchor="middle">${esc(label)}</text>`;
     });
   }
   // 注釈
@@ -1364,17 +2144,21 @@ const MOCKS = {
   'don-power': { type: 'don', nav: 0, marks: [{ x: 122, y: 438, w: 34, h: 42, bad: true }] },
   'scrolled': { type: 'vs', startRank: 3, marks: [{ x: 3, y: 89, w: 234, h: 36, bad: true }] },
 };
-let helpRendered = false;
-function renderHelpMocks() {
-  if (helpRendered) return;
-  helpRendered = true;
-  document.querySelectorAll('#help [data-mock]').forEach((fig) => {
+let helpRenderedLang = null;
+let helpJa = null; // 日本語のヘルプ本文（ページ内HTML）
+function renderHelp() {
+  if (helpRenderedLang === LANG) return;
+  const body = $('helpBody');
+  if (helpJa == null) helpJa = body.innerHTML;
+  body.innerHTML = LANG === 'ja' ? helpJa : (HELP_HTML[LANG] || helpJa);
+  body.querySelectorAll('[data-mock]').forEach((fig) => {
     const key = fig.dataset.mock;
     fig.insertAdjacentHTML('afterbegin', mockSVG({ ...MOCKS[key], id: key }));
   });
+  helpRenderedLang = LANG;
 }
 function openHelp(push = true) {
-  renderHelpMocks();
+  renderHelp();
   const h = $('help');
   if (!h.hidden) return;
   h.hidden = false;
@@ -1392,22 +2176,54 @@ function closeHelp(fromPop = false) {
 function initHelp() {
   $('helpBtn').addEventListener('click', () => openHelp());
   document.querySelectorAll('[data-open-help]').forEach((b) => b.addEventListener('click', () => openHelp()));
-  document.querySelectorAll('[data-close-help]').forEach((b) => b.addEventListener('click', () => closeHelp()));
-  // 目次リンク：ヘルプ内スクロール（URLは変えない）
-  document.querySelectorAll('#help .toc a').forEach((a) => a.addEventListener('click', (e) => {
+  // ヘルプ内のボタン・目次はイベント委任（言語切り替えで中身を差し替えるため）
+  $('help').addEventListener('click', (e) => {
+    if (e.target.closest('[data-close-help]')) { closeHelp(); return; }
+    const a = e.target.closest('.toc a');
+    if (!a) return;
+    // 目次リンク：ヘルプ内スクロール（URLは変えない）
     e.preventDefault();
-    const t = document.querySelector(a.getAttribute('href'));
-    if (!t) return;
+    const target = document.querySelector(a.getAttribute('href'));
+    if (!target) return;
     const h = $('help'), bar = h.querySelector('.hbar').offsetHeight;
-    h.scrollTo({ top: h.scrollTop + t.getBoundingClientRect().top - bar - 8, behavior: 'smooth' });
-  }));
+    h.scrollTo({ top: h.scrollTop + target.getBoundingClientRect().top - bar - 8, behavior: 'smooth' });
+  });
   // Android の戻るボタン・ブラウザの戻るでヘルプを閉じる
   window.addEventListener('popstate', () => { if (!$('help').hidden) closeHelp(true); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHelp(); });
   if (location.hash === '#help') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
 }
 
+/* ---------- 言語の反映 ---------- */
+function applyLang() {
+  const info = LANGS.find((l) => l.code === LANG) || LANGS[0];
+  document.documentElement.lang = info.html;
+  document.title = t('doc.title');
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  $('langSel').value = LANG;
+  renderAlert();
+  if (progressKey) $('progressText').textContent = t(progressKey);
+  renderBadge();
+  if (state.rows.length) renderRanks();
+  renderPairs();
+  if (!$('help').hidden || helpRenderedLang) { helpRenderedLang = null; if (!$('help').hidden) renderHelp(); }
+}
+function initLang() {
+  const sel = $('langSel');
+  sel.innerHTML = LANGS.map((l) => `<option value="${l.code}">${l.label}</option>`).join('');
+  sel.addEventListener('change', () => {
+    if (!I18N[sel.value]) return;
+    LANG = sel.value;
+    try { localStorage.setItem(LS_LANG, LANG); } catch (e) { /* ignore */ }
+    applyLang();
+  });
+  applyLang();
+}
+
 function init() {
+  initLang();
   initHelp();
   // 画像タップで全画面表示 ⇔ もう一度タップで元に戻す
   $('thumb').addEventListener('click', () => setZoom(!$('thumb').classList.contains('zoom')));
@@ -1423,7 +2239,7 @@ function init() {
 
   $('prevWeek').addEventListener('click', () => { state.monday = addDays(state.monday, -7); renderDates(); });
   $('nextWeek').addEventListener('click', () => { state.monday = addDays(state.monday, 7); renderDates(); });
-  $('resetWeek').addEventListener('click', () => { state.autoMonday = computeAutoMonday(); state.monday = state.autoMonday; renderDates(); toast('自動計算に戻しました'); });
+  $('resetWeek').addEventListener('click', () => { state.autoMonday = computeAutoMonday(); state.monday = state.autoMonday; renderDates(); toast(t('toast.auto')); });
   $('mondayInput').addEventListener('change', (e) => {
     const v = e.target.value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
@@ -1438,7 +2254,7 @@ function init() {
     if (ins[0]) ins[0].focus();
   });
   $('resetPairs').addEventListener('click', () => {
-    if (!confirm('サブアカウント設定を初期状態に戻しますか？')) return;
+    if (!confirm(t('sub.confirm'))) return;
     state.pairs = DEFAULT_PAIRS.map((p) => ({ ...p })); savePairs(); renderPairs(); renderRanksOut(); renderOutput();
   });
 
@@ -1446,7 +2262,7 @@ function init() {
     const t = $('output').value;
     if (!t) return;
     const ok = await copyText(t);
-    toast(ok ? 'コピーしました！' : 'コピーできませんでした。長押しで選択してコピーしてください', !ok);
+    toast(ok ? t('toast.copied') : t('toast.copyFail'), !ok);
   });
 }
 init();
