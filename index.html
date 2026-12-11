@@ -535,6 +535,56 @@ function findPair(name) {
   if (!lk) return null;
   return pairs.find((p) => looseKey(p.sub) === lk) || null;
 }
+/* ---------------------------------------------------------
+   読み間違えやすい名前の辞書（内部用。画面からは編集しない）
+   name: 正しい表記 / misreads: 実際にあった読み間違い（任意）
+   読み間違いが登録されていなくても、正しい表記に十分近ければ補正する
+   --------------------------------------------------------- */
+const KNOWN_NAMES = [
+  { name: '風裡有雲', misreads: ['風禅有寺'] },
+  { name: 'Kendrick61', misreads: ['Kendricke1'] },
+  { name: '★NURUMAYU★', misreads: ['★NURUMAYUx'] },
+];
+function fuzzyKey(s) {
+  return String(s || '').normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[øØ]/g, 'o').replace(/\s+/g, '');
+}
+function levenshtein(a, b) {
+  a = [...a]; b = [...b];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// 辞書（＋サブアカウント設定の名前）から正しい表記を探す。見つからなければ null
+function dictName(raw) {
+  const k = fuzzyKey(raw);
+  if (!k) return null;
+  const targets = [];
+  for (const e of KNOWN_NAMES) {
+    targets.push({ key: fuzzyKey(e.name), name: e.name });
+    for (const m of e.misreads || []) targets.push({ key: fuzzyKey(m), name: e.name });
+  }
+  for (const p of state.pairs) for (const n of [p.sub, p.main]) if (n && n.trim()) targets.push({ key: fuzzyKey(n), name: n.trim() });
+  const exact = targets.find((t) => t.key === k);
+  if (exact) return exact.name;
+  // 文字数に応じて許容する違い（4〜5文字:1文字 / 6文字以上:5文字につき1文字）
+  const len = [...k].length;
+  const allowed = len >= 6 ? Math.floor(len / 5) : len >= 4 ? 1 : 0;
+  if (!allowed) return null;
+  let best = null, bestD = Infinity, tie = false;
+  for (const t of targets) {
+    const d = levenshtein(k, t.key);
+    if (d < bestD) { best = t.name; bestD = d; tie = false; }
+    else if (d === bestD && t.name !== best) tie = true;
+  }
+  return bestD <= allowed && !tie ? best : null;
+}
 // 登録済みの名前（サブ/メイン）に近ければ正しい表記に補正
 function canonicalName(name) {
   const lk = looseKey(name);
@@ -1103,7 +1153,7 @@ class Analyzer {
         conf = res.confidence;
         r.nameBox = { x0: lx0, y0, x1: line.x1, y1 };
       }
-      out.push({ name, ocrName: rawName, nameConf: conf, points: r.val, ptConf: r.conf, wellFormed: r.wellFormed, box: r });
+      out.push({ name, ocrName: rawName, dictHit: !!dictName(rawName), nameConf: conf, points: r.val, ptConf: r.conf, wellFormed: r.wellFormed, box: r });
       progress(66 + (i + 1) / 7 * 32);
     }
     if (out.some((o) => !o.name)) throw new UserError(MSG.noName);
@@ -1126,7 +1176,7 @@ function cleanName(t, type, raw = false) {
   s = s.trim();
   if (raw) return s;
   const fixed = state.fixes[s];
-  return fixed ? fixed : canonicalName(s);
+  return fixed || dictName(s) || canonicalName(s);
 }
 
 /* =========================================================
@@ -1190,7 +1240,7 @@ async function handleFile(file) {
     state.type = result.type;
     state.rows = result.rows.map((o, i, arr) => {
       const prev = i > 0 ? arr[i - 1].points : null;
-      const low = (!state.fixes[o.ocrName] && o.nameConf < 70) || o.ptConf < 70 || !o.wellFormed || (prev != null && o.points > prev);
+      const low = (!state.fixes[o.ocrName] && !o.dictHit && o.nameConf < 70) || o.ptConf < 70 || !o.wellFormed || (prev != null && o.points > prev);
       return { name: o.name, ocrName: o.ocrName, points: o.points, low };
     });
     const badge = $('typeBadge');
@@ -1398,7 +1448,7 @@ function init() {
 init();
 
 // テスト用に公開
-window.XCR = { computeAutoMonday, fmtMillion, fmtDate, buildAnnouncement, state, displayName, Analyzer };
+window.XCR = { computeAutoMonday, fmtMillion, fmtDate, buildAnnouncement, state, displayName, dictName, Analyzer };
 </script>
 </body>
 </html>
