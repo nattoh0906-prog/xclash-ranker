@@ -92,6 +92,7 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .ranks{display:grid;gap:10px}
 .rk{background:#0f1734;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;
   grid-template-columns:52px 1fr;gap:8px 10px;align-items:center}
+.rk .snap{grid-column:1/-1;display:block;width:100%;height:auto;border-radius:8px;border:1px solid rgba(255,255,255,.12);cursor:zoom-in}
 .rk.low{border-color:rgba(255,181,71,.7);box-shadow:0 0 0 1px rgba(255,181,71,.25) inset}
 .rk .day{grid-row:span 2;text-align:center;font-weight:900;font-size:14px;border-radius:10px;padding:8px 0;
   background:#1d2a55;color:#cfe0ff}
@@ -100,6 +101,10 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .rk:nth-child(3) .day{background:linear-gradient(135deg,#f3c3a0,#c97d4f);color:#3a1a05}
 .rk .day small{display:block;font-size:11px;font-weight:700;opacity:.8}
 .rk .fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px}
+.rk .fields input{padding:10px 9px}
+.rk .fields .pt{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+/* VSは「100,282,117」のように桁が多いので、ポイント欄を広くする（狭い画面では下の@mediaで縦並び） */
+@media (min-width:381px){.ranks.vs .rk .fields{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
 .rk .out{grid-column:2;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#bcd0ff;word-break:break-all}
 .rk .out .sub{color:var(--gold)}
 .rk .out .warn{color:var(--warn);font-family:inherit}
@@ -190,6 +195,10 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
 .dtbl th{background:#1b2850;color:#cfe0ff;font-weight:800}
 .tip{background:rgba(63,182,255,.08);border:1px solid rgba(63,182,255,.35);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
 .demo-rk{pointer-events:none}
+.snapmock{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:3px 10px;border-radius:8px;
+  background:linear-gradient(180deg,#eaf4ff,#d3e6fb);color:#1d5a8c;font-weight:800}
+.snapmock .nm{flex:1;min-width:0;line-height:1.2;font-size:14px;color:#1f4d7a}
+.snapmock .pt{font-size:14px}
 .demo-rk .fields{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .demo-rk .fields div{background:#0c1430;border:1px solid #33467f;border-radius:10px;padding:9px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -341,11 +350,13 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
       <h3>✏️ 読み取り結果の確認・修正</h3>
       <p>読み取りが終わると、MON〜SUN（1位〜7位）の表が表示されます。</p>
       <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="snapmock"><span class="nm">Kendrick61</span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>7位</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
       </div>
       <ul>
+        <li>各行の上には、<b>元の画像のその行</b> が表示されます。読み取った名前・ポイントと見比べて確認できます（上の例では「Kendrick61」が「Kendricke1」と読み間違えられています）。画像をタップすると、画像全体を拡大できます。</li>
         <li><b style="color:var(--warn)">オレンジ枠</b> の行は、読み取りが不正確な可能性があります。特によく確認してください。</li>
         <li>名前・ポイントの欄を <b>タップすると直接修正</b> できます。下のアナウンスにすぐ反映されます。</li>
         <li>一度直した名前は <b>この端末に記憶</b> され、次回同じ読み間違いがあれば自動で直ります。</li>
@@ -802,11 +813,13 @@ const HELP_HTML = {
       <h3>✏️ Checking and fixing the results</h3>
       <p>When reading is finished, a table for MON–SUN (#1–#7) is shown.</p>
       <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="snapmock"><span class="nm">Kendrick61</span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>#7</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
       </div>
       <ul>
+        <li>Above each row, <b>that row from your screenshot</b> is shown, so you can compare it with the name and points that were read (in the example above, “Kendrick61” was misread as “Kendricke1”). Tap the image to view the whole screenshot full screen.</li>
         <li>Rows with an <b style="color:var(--warn)">orange border</b> may have been misread. Please check them carefully.</li>
         <li><b>Tap a name or score to edit it.</b> The announcement below updates right away.</li>
         <li>Names you fix are <b>remembered on this device</b>, so the same misreading is corrected automatically next time.</li>
@@ -933,11 +946,13 @@ WED: Tom.J(T.Jerry) 74.7M
       <h3>✏️ 確認・修改辨識結果</h3>
       <p>辨識完成後，會顯示 MON〜SUN（第1〜7名）的表格。</p>
       <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="snapmock"><span class="nm">Kendrick61</span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>第7名</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
       </div>
       <ul>
+        <li>每一行上方會顯示<b>原圖中該行的畫面</b>，可與辨識出的名稱和分數對照確認（上例中「Kendrick61」被誤讀為「Kendricke1」）。點擊圖片可放大顯示整張截圖。</li>
         <li><b style="color:var(--warn)">橘色框</b> 的行可能辨識有誤，請特別仔細確認。</li>
         <li><b>點擊名稱或分數欄即可直接修改</b>，下方的公告會立即更新。</li>
         <li>修改過的名稱會 <b>記憶在此裝置</b>，下次出現同樣的辨識錯誤時會自動修正。</li>
@@ -1064,11 +1079,13 @@ WED: Tom.J(T.Jerry) 74.7M
       <h3>✏️ Menyemak dan membetulkan keputusan</h3>
       <p>Selepas bacaan selesai, jadual MON–SUN (#1–#7) dipaparkan.</p>
       <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="snapmock"><span class="nm">Kendrick61</span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>#7</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
       </div>
       <ul>
+        <li>Di atas setiap baris, <b>baris itu daripada tangkapan skrin anda</b> dipaparkan supaya anda boleh membandingkannya dengan nama dan mata yang dibaca (dalam contoh di atas, “Kendrick61” tersalah baca sebagai “Kendricke1”). Ketik imej untuk melihat seluruh tangkapan skrin dalam skrin penuh.</li>
         <li>Baris dengan <b style="color:var(--warn)">bingkai oren</b> mungkin tersalah baca. Sila semak dengan teliti.</li>
         <li><b>Ketik nama atau mata untuk menyuntingnya.</b> Pengumuman di bawah dikemas kini serta-merta.</li>
         <li>Nama yang anda betulkan <b>diingati pada peranti ini</b>, jadi kesilapan yang sama dibetulkan secara automatik pada kali berikutnya.</li>
@@ -1279,10 +1296,28 @@ function findPair(name) {
    読み間違いが登録されていなくても、正しい表記に十分近ければ補正する
    --------------------------------------------------------- */
 const KNOWN_NAMES = [
+  // 読み間違いが確認されている名前（misreads は実際に出た誤読）
   { name: '風裡有雲', misreads: ['風禅有寺'] },
-  { name: 'Kendrick61', misreads: ['Kendricke1'] },
+  { name: 'Kendrick61', misreads: ['Kendricke1', 'Kendrickél', 'Kendricke61', 'Kendrick6i'] },
   { name: '★NURUMAYU★', misreads: ['★NURUMAYUx'] },
   { name: 'MEツAshwathama', misreads: ['MEツAshwatfhama'] },
+  { name: '里洗勒考', misreads: ['里洗勤考'] },
+  { name: '哈哈哈堡垒', misreads: ['哈哈哈堡燈', '哈哈哈堡伙', '哈哈哈堡充', '哈哈哈堡又'] },
+  { name: '貢酒', misreads: ['頁酒'] },
+  { name: '爱•luffy', misreads: ['愛・luffy', '愛•luffy', '爱・luffy', '愛eluffy'] },
+  { name: 'Traveler____454', misreads: ['Traveler454', 'Traveler_454', 'Traveler__454', 'Traveler___454'] },
+  { name: '.MjjM.', misreads: ['MjjM.', 'MjjM'] },
+  { name: 'Eve™', misreads: ['EveTM'] },
+  { name: 'SAYANGKU69', misreads: ['SAYANGKU669'] },
+  { name: 'Wingyi雨', misreads: ['Wingyi二'] },
+  // 同盟メンバー（正しい表記。近い誤読は自動でこの表記に直る）
+  ...['T.Jerry', 'Akiko8', 'Tom.J', 'Morizoh', 'MiLoAiS85', 'baobao8624', 'MRONE', 'nyaji', 'NIANN', 'Nattoh',
+    'bachsin', 'JebatDerhaka', 'pheebhee', 'ひま', 'Chew_Cipet', 'MARCUSPOGI', 'WINGYI', 'Maxine05', 'Miwong',
+    'Kwasong', 'Pocong.', 'Ngyuii', 'KK93BESTY', 'Jennaaa', 'Vianca', '黑貓', 'terabyte', '>TIM<', '風之痕99',
+    'speed5', '魚仔', 'ゴードン', 'Yatdou', 'SeraCrystalVera8', 'Mhylsieee', 'Todayz', 'FourSeasons', 'Purple_96',
+    'KumaPig', 'Jepoyz', 'Rosy.c', 'BahamaLlama', 'Andy2025', 'elliakzurcaled', 'Timwong22', 'honeywhy',
+    '®ukinayo®', 'Preston.', 'Mt.fuji', 'うーぴー', 'Octa07', 'Thenuradlina', 'nano.o', 'Stoperr', 'MakiSachi',
+    'M3galodon', '李安娜', 'Backburnerrr', 'Mob401'].map((name) => ({ name })),
 ];
 function fuzzyKey(s) {
   return String(s || '').normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -1390,16 +1425,21 @@ function renderBadge() {
 function renderRanks() {
   const box = $('ranks');
   box.innerHTML = '';
+  box.classList.toggle('vs', state.type === 'vs');
   state.rows.forEach((r, i) => {
     const el = document.createElement('div');
     el.className = 'rk' + (r.low ? ' low' : '');
-    el.innerHTML = `<div class="day">${DAYS[i]}<small>${t('rank', { n: i + 1 })}</small></div>
+    el.innerHTML = `${r.snap ? `<img class="snap" src="${r.snap}" alt="" role="button" aria-label="${t('zoom.aria')}">` : ''}
+      <div class="day">${DAYS[i]}<small>${t('rank', { n: i + 1 })}</small></div>
       <div class="fields">
         <input type="text" class="nm" aria-label="${t('aria.name', { n: i + 1 })}" autocapitalize="off" autocomplete="off" spellcheck="false">
         <input type="text" class="pt" inputmode="numeric" aria-label="${t('aria.pt', { n: i + 1 })}" autocomplete="off">
       </div>
       <div class="out"></div>`;
     const nm = el.querySelector('.nm'), pt = el.querySelector('.pt');
+    // 切り出し画像をタップすると①と同じ全画面表示（もう一度タップで閉じる）
+    const snap = el.querySelector('.snap');
+    if (snap) snap.addEventListener('click', () => setZoom(true));
     nm.value = r.name; pt.value = fmtComma(r.points);
     nm.addEventListener('input', () => { r.name = nm.value; r.low = false; el.classList.remove('low'); renderRankOut(el, r); renderOutput(); });
     nm.addEventListener('change', () => saveFix(r.ocrName, nm.value));
@@ -1526,6 +1566,15 @@ function getEngine() {
   enginePromise.catch(() => { enginePromise = null; });
   return enginePromise;
 }
+// 中国語（繁体字）の名前用：日本語モデルで読めなかったときだけ使うので、必要になった時点で読み込む（約1.6MB）
+let altPromise = null;
+function getAltWorker() {
+  if (!altPromise) {
+    altPromise = Tesseract.createWorker(['chi_tra', 'eng'], 1);
+    altPromise.catch(() => { altPromise = null; });
+  }
+  return altPromise;
+}
 async function ocrText(worker, canvas, psm) {
   await worker.setParameters({ tessedit_pageseg_mode: String(psm), tessedit_char_whitelist: '', preserve_interword_spaces: '0' });
   const { data } = await worker.recognize(canvas);
@@ -1537,6 +1586,7 @@ async function ocrDigits(worker, canvas) {
 }
 // 名前のOCR：日本語+英語で読み、英数字のみの名前なら英語専用モデルの結果とも比較
 const CJK_RE = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/;
+const CJK_ALL_RE = /[\u3400-\u9fff\uf900-\ufaff]/g; // 漢字
 async function ocrName(engine, canvas) {
   const a = await ocrText(engine.txt, canvas, 7);
   let best = { text: a.text || '', confidence: a.confidence };
@@ -1548,6 +1598,13 @@ async function ocrName(engine, canvas) {
     } finally {
       await engine.num.setParameters({ tessedit_char_whitelist: '0123456789,.' });
     }
+  }
+  // 自信が低いときは繁体字モデルでも読み、明らかに良ければ採用（黑貓・李安娜 などは日本語モデルでは読めない）
+  if (best.confidence < 70) {
+    try {
+      const c = await ocrText(await getAltWorker(), canvas, 7);
+      if ((c.text.match(CJK_ALL_RE) || []).length >= 2 && c.confidence > best.confidence + 10) best = { text: c.text, confidence: c.confidence };
+    } catch (e) { /* 読み込めない場合は日本語モデルの結果のまま */ }
   }
   return best;
 }
@@ -1957,6 +2014,31 @@ function cleanName(text, type, raw = false) {
 }
 
 /* =========================================================
+   ③で見比べるための行ごとの切り出し画像
+   ========================================================= */
+function rowSnap(an, r) {
+  const { W, H, u } = an;
+  // 名前の左端〜ポイントの右端（順位の数字とアイコンは省いて文字を大きく見せる）
+  const nb = r.nameBox || { x0: 0.33 * W, y0: r.y0, x1: r.x0 - 20 * u, y1: r.y1 };
+  const x0 = Math.max(0, Math.round(nb.x0 - 6 * u)), x1 = Math.min(W, Math.round(r.x1 + 18 * u));
+  const pad = 7 * u;
+  // 高さは名前とポイントの文字だけ。VSは名前が上・ポイントが中央でずれているので、
+  // 名前の帯を全幅で描いたあと、右側をポイントの帯で上書きして1行にまとめる（同盟タグは入れない）
+  const h = Math.round(Math.max(nb.y1 - nb.y0, r.y1 - r.y0) + pad * 2);
+  const band = (yc) => Math.max(0, Math.min(H - h, Math.round(yc - h / 2)));
+  // 名前の帯は下端を名前のすぐ下にそろえる（余った高さは上側に回し、下の同盟タグを入れない）
+  const ny = Math.max(0, Math.min(H - h, Math.round(nb.y1 + 3 * u - h))), py = band((r.y0 + r.y1) / 2);
+  const px0 = Math.max(x0, Math.round(Math.max(nb.x1 + 4 * u, r.x0 - 12 * u)));
+  const f = Math.min(1, 720 / (x1 - x0));
+  const c = document.createElement('canvas');
+  c.width = Math.round((x1 - x0) * f); c.height = Math.round(h * f);
+  const g = c.getContext('2d');
+  g.drawImage(an.canvas, x0, ny, x1 - x0, h, 0, 0, c.width, c.height);
+  g.drawImage(an.canvas, px0, py, x1 - px0, h, (px0 - x0) * f, 0, (x1 - px0) * f, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
+/* =========================================================
    検出結果のサムネイル
    ========================================================= */
 function drawThumb(an, rows) {
@@ -2018,7 +2100,7 @@ async function handleFile(file) {
     state.rows = result.rows.map((o, i, arr) => {
       const prev = i > 0 ? arr[i - 1].points : null;
       const low = (!state.fixes[o.ocrName] && !o.dictHit && o.nameConf < 70) || o.ptConf < 70 || !o.wellFormed || (prev != null && o.points > prev);
-      return { name: o.name, ocrName: o.ocrName, points: o.points, low };
+      return { name: o.name, ocrName: o.ocrName, points: o.points, low, snap: rowSnap(an, o.box) };
     });
     const badge = $('typeBadge');
     badge.className = 'badge ' + result.type;
