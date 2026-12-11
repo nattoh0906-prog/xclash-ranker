@@ -1310,17 +1310,17 @@ function dictName(raw) {
     for (const m of e.misreads || []) targets.push({ key: fuzzyKey(m), name: e.name });
   }
   for (const p of state.pairs) for (const n of [p.sub, p.main]) if (n && n.trim()) targets.push({ key: fuzzyKey(n), name: n.trim() });
-  const exact = targets.find((t) => t.key === k);
+  const exact = targets.find((tg) => tg.key === k);
   if (exact) return exact.name;
   // 文字数に応じて許容する違い（4〜5文字:1文字 / 6文字以上:5文字につき1文字）
   const len = [...k].length;
   const allowed = len >= 6 ? Math.floor(len / 5) : len >= 4 ? 1 : 0;
   if (!allowed) return null;
   let best = null, bestD = Infinity, tie = false;
-  for (const t of targets) {
-    const d = levenshtein(k, t.key);
-    if (d < bestD) { best = t.name; bestD = d; tie = false; }
-    else if (d === bestD && t.name !== best) tie = true;
+  for (const tg of targets) {
+    const d = levenshtein(k, tg.key);
+    if (d < bestD) { best = tg.name; bestD = d; tie = false; }
+    else if (d === bestD && tg.name !== best) tie = true;
   }
   return bestD <= allowed && !tie ? best : null;
 }
@@ -1413,7 +1413,6 @@ function renderRankOut(el, r) {
   const out = el.querySelector('.out');
   const n = String(r.name || '').trim();
   const p = findPair(n);
-  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let html = p ? `${esc(p.sub.trim())}<span class="sub">(${esc(p.main.trim())})</span>` : esc(n || '');
   html += ' ' + esc(fmtPoints(r.points));
   if (!n) html += ` <span class="warn">${t('warn.name')}</span>`;
@@ -1466,12 +1465,12 @@ function renderOutput() {
    ========================================================= */
 let toastTimer = null;
 function toast(msg, bad = false) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.toggle('bad', bad);
-  t.classList.add('show');
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.toggle('bad', bad);
+  el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
 }
 // 表示中のメッセージはキーで保持し、言語切り替え時に描き直す
 let alertState = null, progressKey = null;
@@ -1489,15 +1488,15 @@ function setProgress(p, key) {
   if (key) { progressKey = key; $('progressText').textContent = t(key); }
 }
 function hideProgress() { $('progress').style.display = 'none'; }
-async function copyText(t) {
+async function copyText(text) {
   try {
-    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; }
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
   } catch (e) { /* fallback */ }
   const ta = document.createElement('textarea');
-  ta.value = t; ta.setAttribute('readonly', '');
+  ta.value = text; ta.setAttribute('readonly', '');
   ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
   document.body.appendChild(ta);
-  ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
   let ok = false;
   try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
   ta.remove();
@@ -1579,13 +1578,13 @@ function otsu(lums) {
   const total = lums.length;
   let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
   let sumB = 0, wB = 0, best = 0, thr = 128;
-  for (let t = 0; t < 256; t++) {
-    wB += hist[t]; if (!wB) continue;
+  for (let lv = 0; lv < 256; lv++) {
+    wB += hist[lv]; if (!wB) continue;
     const wF = total - wB; if (!wF) break;
-    sumB += t * hist[t];
+    sumB += lv * hist[lv];
     const mB = sumB / wB, mF = (sum - sumB) / wF;
     const between = wB * wF * (mB - mF) * (mB - mF);
-    if (between > best) { best = between; thr = t; }
+    if (between > best) { best = between; thr = lv; }
   }
   return thr;
 }
@@ -1643,9 +1642,9 @@ class Analyzer {
     } else {
       const lums = new Uint8Array(n);
       for (let i = 0; i < n; i++) lums[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
-      const t = Math.max(95, Math.min(175, otsu(lums)));
+      const thr = Math.max(95, Math.min(175, otsu(lums)));
       for (let i = 0; i < n; i++) {
-        const v = lums[i] < t ? 0 : 255;
+        const v = lums[i] < thr ? 0 : 255;
         d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
       }
       if (clipX0 != null) {
@@ -1940,8 +1939,8 @@ class Analyzer {
   }
 }
 
-function cleanName(t, type, raw = false) {
-  let s = String(t || '').normalize('NFKC').replace(/[\r\n]+/g, ' ').trim();
+function cleanName(text, type, raw = false) {
+  let s = String(text || '').normalize('NFKC').replace(/[\r\n]+/g, ' ').trim();
   // 日本語OCRが入れる文字間スペースを除去
   s = s.replace(/\s+/g, '');
   if (type === 'vs') s = s.replace(/\[[^\]]*\].*$/, '').replace(/\[?HuN\]?Hunter.*$/i, '');
@@ -2259,9 +2258,9 @@ function init() {
   });
 
   $('copyBtn').addEventListener('click', async () => {
-    const t = $('output').value;
-    if (!t) return;
-    const ok = await copyText(t);
+    const text = $('output').value;
+    if (!text) return;
+    const ok = await copyText(text);
     toast(ok ? t('toast.copied') : t('toast.copyFail'), !ok);
   });
 }
