@@ -227,7 +227,7 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
   <!-- STEP 2 -->
   <section class="card" id="dateCard">
     <h2><span class="step">2</span><span data-i18n="s2.title">対象期間</span></h2>
-    <p class="hint" data-i18n="s2.hint">日曜 11:00 を週の切り替えとして自動計算しています。必要なら調整できます。</p>
+    <p class="hint" data-i18n="s2.hint">日曜 11:00 を週の切り替えとして、日付を自動で設定しています。別の週のアナウンスを作るときは、下のボタンかカレンダーで変更してください。</p>
     <div class="dates">
       <div class="period"><small data-i18n="period.a">集計期間（月〜土）</small><b id="periodA">-</b></div>
       <div class="period"><small data-i18n="period.b">来週の船長期間（月〜日）</small><b id="periodB">-</b></div>
@@ -444,7 +444,7 @@ const I18N = {
     'zoom.in': '🔍 タップで拡大',
     'zoom.out': '🔍 タップで閉じる',
     's2.title': '対象期間',
-    's2.hint': '日曜 11:00 を週の切り替えとして自動計算しています。必要なら調整できます。',
+    's2.hint': '日曜 11:00 を週の切り替えとして、日付を自動で設定しています。別の週のアナウンスを作るときは、下のボタンかカレンダーで変更してください。',
     'period.a': '集計期間（月〜土）',
     'period.b': '来週の船長期間（月〜日）',
     'week.prev': '◀ 1週前',
@@ -522,7 +522,7 @@ const I18N = {
     'zoom.in': '🔍 Tap to enlarge',
     'zoom.out': '🔍 Tap to close',
     's2.title': 'Period',
-    's2.hint': 'Calculated automatically, with Sunday 11:00 as the start of a new week. You can adjust it if needed.',
+    's2.hint': 'The dates are set automatically, with Sunday 11:00 as the start of a new week. To make an announcement for a different week, change them with the buttons or the calendar below.',
     'period.a': 'Ranking period (Mon–Sat)',
     'period.b': 'Next week’s captain period (Mon–Sun)',
     'week.prev': '◀ Prev week',
@@ -599,7 +599,7 @@ const I18N = {
     'zoom.in': '🔍 點擊放大',
     'zoom.out': '🔍 點擊關閉',
     's2.title': '期間',
-    's2.hint': '以星期日 11:00 作為每週的分界自動計算，必要時可以調整。',
+    's2.hint': '日期以星期日 11:00 作為每週的分界自動設定。要製作其他週的公告時，請用下方的按鈕或日曆變更。',
     'period.a': '統計期間（週一至週六）',
     'period.b': '下週船長期間（週一至週日）',
     'week.prev': '◀ 上一週',
@@ -676,7 +676,7 @@ const I18N = {
     'zoom.in': '🔍 Ketik untuk besarkan',
     'zoom.out': '🔍 Ketik untuk tutup',
     's2.title': 'Tempoh',
-    's2.hint': 'Dikira secara automatik dengan Ahad 11:00 sebagai permulaan minggu baharu. Anda boleh melaraskannya jika perlu.',
+    's2.hint': 'Tarikh ditetapkan secara automatik dengan Ahad 11:00 sebagai permulaan minggu baharu. Untuk membuat pengumuman bagi minggu lain, tukar tarikh dengan butang atau kalendar di bawah.',
     'period.a': 'Tempoh kiraan (Isn–Sab)',
     'period.b': 'Tempoh kapten minggu depan (Isn–Ahd)',
     'week.prev': '◀ Minggu lalu',
