@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>X-Clash 船長アナウンス作成</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%9A%93%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a33; --card:#151f3d; --card2:#1b2850; --line:#2a3a6b;
+  --text:#e9eefc; --muted:#9aa7cf; --accent:#3fb6ff; --accent2:#7c5cff;
+  --gold:#ffcf4a; --ok:#34d399; --err:#ff5d73; --warn:#ffb547;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 50% -200px,#24306a 0%,transparent 60%),var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  font-size:16px;line-height:1.5;min-height:100vh;
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);
+}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+header{text-align:center;padding:12px 0 4px}
+header .logo{font-size:12px;letter-spacing:.3em;color:var(--accent);font-weight:700}
+header h1{margin:4px 0 2px;font-size:24px;font-weight:900;letter-spacing:.02em;
+  background:linear-gradient(90deg,var(--gold),#fff 50%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:0;color:var(--muted);font-size:13px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-top:16px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.card h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:13px;font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;flex:none}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.btn{appearance:none;border:0;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;
+  min-height:52px;padding:12px 18px;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .08s ease,filter .15s ease}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn-primary{background:linear-gradient(135deg,#2fa8ff,#6a5cff);box-shadow:0 6px 18px rgba(63,140,255,.4)}
+.btn-gold{background:linear-gradient(135deg,#ffd86b,#ff9f2e);color:#2b1700;box-shadow:0 6px 18px rgba(255,170,50,.35)}
+.btn-ghost{background:#22305c;border:1px solid var(--line);color:var(--text);min-height:44px;padding:8px 12px;font-weight:700}
+.btn-danger{background:#3a1f33;border:1px solid #6b2b46;color:#ffb3c1;min-height:44px;padding:8px 12px}
+.btn-block{width:100%}
+.btn-xl{min-height:64px;font-size:19px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.upload{display:block;text-align:center;border:2px dashed #3a4f8f;border-radius:var(--radius);padding:22px 12px;
+  background:rgba(63,182,255,.06);cursor:pointer}
+.upload .big{font-size:40px;line-height:1}
+.upload b{display:block;margin-top:6px;font-size:17px}
+.upload span{color:var(--muted);font-size:12px}
+.thumb{display:none;margin-top:12px;text-align:center}
+.thumb canvas{max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--line)}
+.progress{display:none;margin-top:14px}
+.bar{height:10px;border-radius:99px;background:#0e1530;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+.progress p{margin:6px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.alert{display:none;margin-top:14px;padding:14px;border-radius:12px;font-weight:700;font-size:15px}
+.alert.err{display:block;background:rgba(255,93,115,.12);border:1px solid rgba(255,93,115,.55);color:#ffc2cc}
+.alert.ok{display:block;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.5);color:#b8f5dc}
+.alert.warn{display:block;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.5);color:#ffe0ad}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:900;letter-spacing:.05em}
+.badge.vs{background:rgba(63,182,255,.18);color:#8fd4ff;border:1px solid rgba(63,182,255,.5)}
+.badge.don{background:rgba(255,207,74,.15);color:var(--gold);border:1px solid rgba(255,207,74,.5)}
+.dates{display:grid;gap:10px}
+.dates .period{background:#0f1734;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.dates .period small{display:block;color:var(--muted);font-size:12px}
+.dates .period b{font-size:18px;font-variant-numeric:tabular-nums}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.datepick{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+.datepick input{flex:1;min-width:0}
+input[type=text],input[type=date],input[type=tel],textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--text);background:#0c1430;border:1px solid #33467f;border-radius:10px;
+  padding:10px 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(63,182,255,.25)}
+.ranks{display:grid;gap:10px}
+.rk{background:#0f1734;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;
+  grid-template-columns:52px 1fr;gap:8px 10px;align-items:center}
+.rk.low{border-color:rgba(255,181,71,.7);box-shadow:0 0 0 1px rgba(255,181,71,.25) inset}
+.rk .day{grid-row:span 2;text-align:center;font-weight:900;font-size:14px;border-radius:10px;padding:8px 0;
+  background:#1d2a55;color:#cfe0ff}
+.rk:nth-child(1) .day{background:linear-gradient(135deg,#ffd86b,#e8a21d);color:#3a2300}
+.rk:nth-child(2) .day{background:linear-gradient(135deg,#bfe6ff,#62aee6);color:#0b2a44}
+.rk:nth-child(3) .day{background:linear-gradient(135deg,#f3c3a0,#c97d4f);color:#3a1a05}
+.rk .day small{display:block;font-size:11px;font-weight:700;opacity:.8}
+.rk .fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px}
+.rk .out{grid-column:2;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#bcd0ff;word-break:break-all}
+.rk .out .sub{color:var(--gold)}
+.rk .out .warn{color:var(--warn);font-family:inherit}
+textarea#output{min-height:420px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;resize:vertical;white-space:pre}
+details.card{padding:0}
+details.card summary{list-style:none;padding:16px;cursor:pointer;font-weight:800;display:flex;align-items:center;gap:8px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"▼";margin-left:auto;font-size:12px;color:var(--muted);transition:transform .2s}
+details.card[open] summary::after{transform:rotate(180deg)}
+details .inner{padding:0 16px 16px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px;align-items:center;margin-bottom:8px}
+.pair .arrow{color:var(--muted);font-size:12px}
+.pair .btn-danger{min-height:44px;padding:0 12px}
+.pairhead{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.pairhead span:nth-child(2){visibility:hidden}
+.pairhead span:nth-child(4){width:46px}
+.flex{display:flex;gap:8px;flex-wrap:wrap}
+.flex .btn{flex:1}
+.hidden{display:none !important}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translate(-50%,20px);opacity:0;
+  background:linear-gradient(135deg,#1fd1a0,#13a37a);color:#04251b;font-weight:900;padding:14px 22px;border-radius:99px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transition:all .25s ease;pointer-events:none;z-index:50;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:linear-gradient(135deg,#ff7a8a,#e2445c);color:#fff}
+footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:380px){
+  .rk .fields{grid-template-columns:1fr}
+  .row3 .btn{font-size:13px;padding:8px 6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">X-CLASH · [HuN]</div>
+    <h1>船長アナウンス作成</h1>
+    <p>ランキングのスクショから同盟アナウンスを自動生成</p>
+  </header>
+
+  <!-- STEP 1 -->
+  <section class="card" id="uploadCard">
+    <h2><span class="step">1</span>スクリーンショットを読み込む</h2>
+    <p class="hint">「Ptランキング（今週・自分の同盟✔）」または「実力ランキング（寄付・毎週寄付）」の画面を、1位〜7位が映った状態でスクショしてください。</p>
+    <label class="upload" for="file" id="uploadLabel">
+      <div class="big">📷</div>
+      <b>画像を選択</b>
+      <span>タップしてカメラロールから選ぶ</span>
+    </label>
+    <input type="file" id="file" accept="image/*">
+    <div class="progress" id="progress"><div class="bar"><i id="barFill"></i></div><p id="progressText">準備中…</p></div>
+    <div class="alert" id="alert" role="alert"></div>
+    <div class="thumb" id="thumb"><canvas id="thumbCanvas"></canvas></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="dateCard">
+    <h2><span class="step">2</span>対象期間</h2>
+    <p class="hint">日曜 11:00 を週の切り替えとして自動計算しています。必要なら調整できます。</p>
+    <div class="dates">
+      <div class="period"><small>集計期間（月〜土）</small><b id="periodA">-</b></div>
+      <div class="period"><small>来週の船長期間（月〜日）</small><b id="periodB">-</b></div>
+    </div>
+    <div class="row3">
+      <button class="btn btn-ghost" id="prevWeek" type="button">◀ 1週前</button>
+      <button class="btn btn-ghost" id="resetWeek" type="button">自動</button>
+      <button class="btn btn-ghost" id="nextWeek" type="button">1週後 ▶</button>
+    </div>
+    <label class="datepick">集計開始日(月)<input type="date" id="mondayInput"></label>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card hidden" id="previewCard">
+    <h2><span class="step">3</span>読み取り結果の確認</h2>
+    <p style="margin:-4px 0 10px"><span id="typeBadge" class="badge"></span></p>
+    <p class="hint">名前やポイントが違う場合はタップして直接修正してください。<span style="color:var(--warn)">オレンジ枠</span>は読み取りに自信がない行です。</p>
+    <div class="ranks" id="ranks"></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card hidden" id="outputCard">
+    <h2><span class="step">4</span>アナウンス</h2>
+    <textarea id="output" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <p class="hint" style="margin-top:8px">※ 直接編集もできます（表・日付を変更すると再生成されます）</p>
+    <button class="btn btn-gold btn-block btn-xl" id="copyBtn" type="button">📋 アナウンスをコピー</button>
+  </section>
+
+  <!-- SUB ACCOUNTS -->
+  <details class="card" id="subPanel">
+    <summary>👥 サブアカウント設定 <span class="badge vs" id="pairCount">0</span></summary>
+    <div class="inner">
+      <p class="hint">ランクインした名前がサブアカウントの場合、<b>サブ名(メイン名)</b> の形式で出力します。変更はこの端末に自動保存されます。</p>
+      <div class="pairhead"><span>サブアカウント</span><span>→</span><span>メインアカウント</span><span></span></div>
+      <div id="pairs"></div>
+      <div class="flex" style="margin-top:8px">
+        <button class="btn btn-ghost" id="addPair" type="button">＋ ペアを追加</button>
+        <button class="btn btn-ghost" id="resetPairs" type="button">初期設定に戻す</button>
+      </div>
+    </div>
+  </details>
+
+  <footer>画像はお使いの端末内だけで解析され、外部には送信されません。</footer>
+</div>
+<div class="toast" id="toast">コピーしました！</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+'use strict';
+/* =========================================================
+   定数・メッセージ
+   ========================================================= */
+const DAYS = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const DEFAULT_PAIRS = [
+  { sub: 'Tom.J', main: 'T.Jerry' },
+  { sub: 'janX6n', main: 'JØN9xn' },
+];
+const LS_PAIRS = 'xclash-ranker.subAccounts.v1';
+const LS_FIXES = 'xclash-ranker.nameFixes.v1';
+const MSG = {
+  notRanking: 'ランキングの画像ではありません。X-ClashのPtランキングまたは実力ランキングのスクリーンショットをアップロードしてください。',
+  vsWeekly: '『今週ランキング』タブに切り替えた状態の画像をアップロードしてください。',
+  vsAlliance: '『自分の同盟』にチェックをつけた状態の画像をアップロードしてください。',
+  donWeekly: '『毎週寄付』タブに切り替えた状態の画像をアップロードしてください。',
+  donTab: '『寄付』のランキング画像をアップロードしてください。',
+  top7: '1位から7位までがすべて映っている画像をアップロードしてください。',
+  unreadable: '画像の文字を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
+  noPoints: 'ポイントの数値を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
+  noName: 'プレイヤー名を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
+  lowRes: '画像の解像度が低すぎます。スマホで撮影したスクリーンショットをそのままアップロードしてください。',
+  load: '画像を開けませんでした。PNG / JPEG のスクリーンショットを選択してください。',
+  engine: '文字認識エンジンの読み込みに失敗しました。通信環境を確認して、もう一度お試しください。',
+};
+class UserError extends Error {}
+
+/* =========================================================
+   状態
+   ========================================================= */
+const state = {
+  type: null,         // 'vs' | 'don'
+  rows: [],           // [{name, points(Number|null), low:boolean}]
+  monday: null,       // Date (集計開始の月曜)
+  autoMonday: null,
+  pairs: loadPairs(),
+  fixes: loadFixes(),  // OCR結果 → ユーザーが修正した名前（次回から自動適用）
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* =========================================================
+   日付
+   ========================================================= */
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function fmtDate(d) { return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
+function isoDate(d) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+// 日曜 11:00 を境界とし、「次に来る境界」の6日前の月曜を集計開始日とする
+function computeAutoMonday(now = new Date()) {
+  const dow = now.getDay(); // 0 = 日曜
+  let b = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ((7 - dow) % 7), 11, 0, 0, 0);
+  if (b <= now) b = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 7, 11, 0, 0, 0);
+  return addDays(b, -6);
+}
+function toMonday(d) { const dow = d.getDay(); return addDays(d, dow === 0 ? -6 : 1 - dow); }
+function periods() {
+  const m = state.monday;
+  return { aStart: m, aEnd: addDays(m, 5), bStart: addDays(m, 7), bEnd: addDays(m, 13) };
+}
+function renderDates() {
+  const p = periods();
+  $('periodA').textContent = `${fmtDate(p.aStart)} ~ ${fmtDate(p.aEnd)}`;
+  $('periodB').textContent = `${fmtDate(p.bStart)} ~ ${fmtDate(p.bEnd)}`;
+  $('mondayInput').value = isoDate(state.monday);
+  renderOutput();
+}
+
+/* =========================================================
+   サブアカウント
+   ========================================================= */
+function loadPairs() {
+  try {
+    const raw = localStorage.getItem(LS_PAIRS);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr.filter((p) => p && typeof p.sub === 'string' && typeof p.main === 'string');
+    }
+  } catch (e) { /* ignore */ }
+  return DEFAULT_PAIRS.map((p) => ({ ...p }));
+}
+function loadFixes() {
+  try {
+    const o = JSON.parse(localStorage.getItem(LS_FIXES) || '{}');
+    if (o && typeof o === 'object' && !Array.isArray(o)) return o;
+  } catch (e) { /* ignore */ }
+  return {};
+}
+function saveFix(ocr, fixed) {
+  if (!ocr) return;
+  fixed = String(fixed || '').trim();
+  if (!fixed || fixed === ocr) delete state.fixes[ocr]; else state.fixes[ocr] = fixed;
+  const keys = Object.keys(state.fixes);
+  if (keys.length > 200) delete state.fixes[keys[0]];
+  try { localStorage.setItem(LS_FIXES, JSON.stringify(state.fixes)); } catch (e) { /* ignore */ }
+}
+function savePairs() {
+  try { localStorage.setItem(LS_PAIRS, JSON.stringify(state.pairs)); } catch (e) { /* ignore */ }
+}
+// OCRの揺れを吸収する比較用キー
+function looseKey(s) {
+  return String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[øØ0〇○]/g, 'o')
+    .replace(/[1il|!ı]/g, 'l')
+    .replace(/[^\p{L}\p{N}]/gu, '');
+}
+function exactKey(s) { return String(s || '').normalize('NFKC').trim().toLowerCase(); }
+function findPair(name) {
+  const pairs = state.pairs.filter((p) => p.sub.trim() && p.main.trim());
+  const ek = exactKey(name);
+  let hit = pairs.find((p) => exactKey(p.sub) === ek);
+  if (hit) return hit;
+  const lk = looseKey(name);
+  if (!lk) return null;
+  return pairs.find((p) => looseKey(p.sub) === lk) || null;
+}
+// 登録済みの名前（サブ/メイン）に近ければ正しい表記に補正
+function canonicalName(name) {
+  const lk = looseKey(name);
+  if (!lk) return name;
+  for (const p of state.pairs) {
+    for (const n of [p.sub, p.main]) {
+      if (n && n.trim() && looseKey(n) === lk) return n.trim();
+    }
+  }
+  return name;
+}
+function displayName(name) {
+  const n = String(name || '').trim();
+  const p = findPair(n);
+  return p ? `${p.sub.trim()}(${p.main.trim()})` : n;
+}
+function renderPairs() {
+  const box = $('pairs');
+  box.innerHTML = '';
+  state.pairs.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'pair';
+    row.innerHTML = `<input type="text" placeholder="サブ名" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <span class="arrow">→</span>
+      <input type="text" placeholder="メイン名" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <button class="btn btn-danger" type="button" aria-label="削除">✕</button>`;
+    const [a, b] = row.querySelectorAll('input');
+    a.value = p.sub; b.value = p.main;
+    a.addEventListener('input', () => { p.sub = a.value; savePairs(); updatePairCount(); renderRanksOut(); renderOutput(); });
+    b.addEventListener('input', () => { p.main = b.value; savePairs(); updatePairCount(); renderRanksOut(); renderOutput(); });
+    row.querySelector('button').addEventListener('click', () => {
+      state.pairs.splice(i, 1); savePairs(); renderPairs(); renderRanksOut(); renderOutput();
+    });
+    box.appendChild(row);
+  });
+  updatePairCount();
+}
+function updatePairCount() { $('pairCount').textContent = state.pairs.filter((p) => p.sub.trim() && p.main.trim()).length; }
+
+/* =========================================================
+   ポイント整形
+   ========================================================= */
+function parsePoints(s) {
+  const d = String(s ?? '').normalize('NFKC').replace(/[^0-9]/g, '');
+  return d ? Number(d) : null;
+}
+function fmtComma(n) { return n == null ? '' : n.toLocaleString('en-US'); }
+function fmtMillion(n) {
+  if (n == null) return '';
+  const v = Math.round(n / 100000) / 10; // 小数第1位で四捨五入
+  return `${v.toFixed(1)}M`;
+}
+function fmtPoints(n) { return state.type === 'vs' ? fmtMillion(n) : fmtComma(n); }
+
+/* =========================================================
+   プレビュー表
+   ========================================================= */
+function renderRanks() {
+  const box = $('ranks');
+  box.innerHTML = '';
+  state.rows.forEach((r, i) => {
+    const el = document.createElement('div');
+    el.className = 'rk' + (r.low ? ' low' : '');
+    el.innerHTML = `<div class="day">${DAYS[i]}<small>${i + 1}位</small></div>
+      <div class="fields">
+        <input type="text" class="nm" aria-label="${i + 1}位の名前" autocapitalize="off" autocomplete="off" spellcheck="false">
+        <input type="text" class="pt" inputmode="numeric" aria-label="${i + 1}位のポイント" autocomplete="off">
+      </div>
+      <div class="out"></div>`;
+    const nm = el.querySelector('.nm'), pt = el.querySelector('.pt');
+    nm.value = r.name; pt.value = fmtComma(r.points);
+    nm.addEventListener('input', () => { r.name = nm.value; r.low = false; el.classList.remove('low'); renderRankOut(el, r); renderOutput(); });
+    nm.addEventListener('change', () => saveFix(r.ocrName, nm.value));
+    pt.addEventListener('input', () => { r.points = parsePoints(pt.value); r.low = false; el.classList.remove('low'); renderRankOut(el, r); renderOutput(); });
+    pt.addEventListener('blur', () => { if (r.points != null) pt.value = fmtComma(r.points); });
+    renderRankOut(el, r);
+    box.appendChild(el);
+  });
+}
+function renderRankOut(el, r) {
+  const out = el.querySelector('.out');
+  const n = String(r.name || '').trim();
+  const p = findPair(n);
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let html = p ? `${esc(p.sub.trim())}<span class="sub">(${esc(p.main.trim())})</span>` : esc(n || '');
+  html += ' ' + esc(fmtPoints(r.points));
+  if (!n) html += ' <span class="warn">⚠ 名前が空です</span>';
+  if (r.points == null) html += ' <span class="warn">⚠ ポイントが空です</span>';
+  out.innerHTML = html;
+}
+function renderRanksOut() {
+  document.querySelectorAll('#ranks .rk').forEach((el, i) => { if (state.rows[i]) renderRankOut(el, state.rows[i]); });
+}
+
+/* =========================================================
+   アナウンス生成
+   ========================================================= */
+function buildAnnouncement() {
+  const p = periods();
+  const isVS = state.type === 'vs';
+  const basis = isVS ? '[Union DUEL .VS. Points]' : '[Union DONATION Points]';
+  const next = isVS ? '[Union DONATION Points]' : '[Union DUEL .VS. Points]';
+  const lines = state.rows.map((r, i) => `${DAYS[i]}: ${displayName(r.name)} ${fmtPoints(r.points)}`);
+  return [
+    '====================',
+    'CAPTAIN [HuN] AWARD',
+    `${fmtDate(p.aStart)} ~ ${fmtDate(p.aEnd)}`,
+    '====================',
+    '',
+    'This ranking is based on:',
+    basis,
+    '',
+    'Airship captains of the week:',
+    '',
+    ...lines,
+    '',
+    '====================',
+    `${fmtDate(p.bStart)} ~ ${fmtDate(p.bEnd)}`,
+    '',
+    'This week’s ranking is based on:',
+    next,
+    '',
+    '====================',
+    'Good luck everyone!!',
+  ].join('\n');
+}
+function renderOutput() {
+  if (!state.type || !state.rows.length) return;
+  $('output').value = buildAnnouncement();
+}
+
+/* =========================================================
+   UI ヘルパー
+   ========================================================= */
+let toastTimer = null;
+function toast(msg, bad = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('bad', bad);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function showAlert(kind, msg) { const a = $('alert'); a.className = 'alert ' + kind; a.textContent = msg; }
+function hideAlert() { const a = $('alert'); a.className = 'alert'; a.textContent = ''; }
+function setProgress(p, text) {
+  $('progress').style.display = 'block';
+  $('barFill').style.width = Math.max(0, Math.min(100, p)) + '%';
+  if (text) $('progressText').textContent = text;
+}
+function hideProgress() { $('progress').style.display = 'none'; }
+async function copyText(t) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; }
+  } catch (e) { /* fallback */ }
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+/* =========================================================
+   OCR エンジン（Tesseract.js）
+   ========================================================= */
+let enginePromise = null;
+let engineProgress = 0;
+function getEngine() {
+  if (enginePromise) return enginePromise;
+  enginePromise = (async () => {
+    if (typeof Tesseract === 'undefined') throw new UserError(MSG.engine);
+    const logger = (m) => {
+      if (m && typeof m.progress === 'number' && /load|initializ/i.test(m.status || '')) {
+        engineProgress = m.progress;
+      }
+    };
+    // 数字用（英語）→ 名前・見出し用（日本語+英語）の順に作成（言語データの二重ダウンロードを避ける）
+    const num = await Tesseract.createWorker('eng', 1, { logger });
+    await num.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: '0123456789,.' });
+    const txt = await Tesseract.createWorker(['jpn', 'eng'], 1, { logger });
+    return { num, txt };
+  })();
+  enginePromise.catch(() => { enginePromise = null; });
+  return enginePromise;
+}
+async function ocrText(worker, canvas, psm) {
+  await worker.setParameters({ tessedit_pageseg_mode: String(psm), tessedit_char_whitelist: '', preserve_interword_spaces: '0' });
+  const { data } = await worker.recognize(canvas);
+  return data;
+}
+async function ocrDigits(worker, canvas) {
+  const { data } = await worker.recognize(canvas);
+  return data;
+}
+// 名前のOCR：日本語+英語で読み、英数字のみの名前なら英語専用モデルの結果とも比較
+const CJK_RE = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/;
+async function ocrName(engine, canvas) {
+  const a = await ocrText(engine.txt, canvas, 7);
+  let best = { text: a.text || '', confidence: a.confidence };
+  if (!CJK_RE.test(best.text) && best.confidence < 92) {
+    try {
+      await engine.num.setParameters({ tessedit_char_whitelist: '' });
+      const { data: b } = await engine.num.recognize(canvas);
+      if ((b.text || '').trim() && b.confidence > best.confidence + 3) best = { text: b.text, confidence: b.confidence };
+    } finally {
+      await engine.num.setParameters({ tessedit_char_whitelist: '0123456789,.' });
+    }
+  }
+  return best;
+}
+function linesOf(data) {
+  const out = [];
+  for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
+    out.push({ text: l.text || '', bbox: l.bbox, conf: l.confidence });
+  }
+  return out;
+}
+
+/* =========================================================
+   画像解析
+   ========================================================= */
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => resolve({ img, url });
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new UserError(MSG.load)); };
+    img.src = url;
+  });
+}
+
+function otsu(lums) {
+  const hist = new Array(256).fill(0);
+  for (const v of lums) hist[v | 0]++;
+  const total = lums.length;
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, best = 0, thr = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t]; if (!wB) continue;
+    const wF = total - wB; if (!wF) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > best) { best = between; thr = t; }
+  }
+  return thr;
+}
+
+class Analyzer {
+  constructor(img) {
+    let W = img.naturalWidth, H = img.naturalHeight;
+    if (W < 360 || H < 600) throw new UserError(MSG.lowRes);
+    const f = W > 1440 ? 1290 / W : 1;
+    W = Math.round(W * f); H = Math.round(H * f);
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, W, H);
+    this.canvas = c; this.W = W; this.H = H; this.u = W / 924; // 924px幅基準の単位
+    this.px = g.getImageData(0, 0, W, H).data;
+    this.debug = {};
+  }
+  lum(x, y) { const i = (y * this.W + x) * 4, p = this.px; return 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]; }
+  clampX(x) { return Math.max(0, Math.min(this.W - 1, Math.round(x))); }
+  clampY(y) { return Math.max(0, Math.min(this.H - 1, Math.round(y))); }
+  stats(x0, y0, x1, y1, filter) {
+    x0 = this.clampX(x0); x1 = this.clampX(x1); y0 = this.clampY(y0); y1 = this.clampY(y1);
+    const p = this.px; let r = 0, g = 0, b = 0, l = 0, n = 0, all = 0;
+    const step = Math.max(1, Math.round(this.u));
+    for (let y = y0; y <= y1; y += step) for (let x = x0; x <= x1; x += step) {
+      const i = (y * this.W + x) * 4; all++;
+      const L = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+      if (filter && !filter(p[i], p[i + 1], p[i + 2], L)) continue;
+      r += p[i]; g += p[i + 1]; b += p[i + 2]; l += L; n++;
+    }
+    return n ? { r: r / n, g: g / n, b: b / n, l: l / n, n, frac: n / all } : { r: 0, g: 0, b: 0, l: 0, n: 0, frac: 0 };
+  }
+  // 範囲を切り出して二値化（文字=黒、背景=白）した canvas を返す
+  crop(x0, y0, x1, y1, { scale = 1, mode = 'dark', pad = 16, clipX0 = null } = {}) {
+    x0 = this.clampX(x0); x1 = this.clampX(x1); y0 = this.clampY(y0); y1 = this.clampY(y1);
+    const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+    const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    const c = document.createElement('canvas');
+    c.width = cw + pad * 2; c.height = ch + pad * 2;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(this.canvas, x0, y0, w, h, pad, pad, cw, ch);
+    const id = g.getImageData(pad, pad, cw, ch), d = id.data;
+    const n = cw * ch;
+    if (mode === 'light') {
+      for (let i = 0; i < n; i++) {
+        const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
+        const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+        const L = 0.299 * r + 0.587 * gg + 0.114 * b;
+        const v = (L > 190 && (mx - mn) / (mx || 1) < 0.32) ? 0 : 255;
+        d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
+      }
+    } else {
+      const lums = new Uint8Array(n);
+      for (let i = 0; i < n; i++) lums[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+      const t = Math.max(95, Math.min(175, otsu(lums)));
+      for (let i = 0; i < n; i++) {
+        const v = lums[i] < t ? 0 : 255;
+        d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
+      }
+      if (clipX0 != null) {
+        const cx = Math.round((clipX0 - x0) * scale);
+        for (let y = 0; y < ch; y++) for (let x = 0; x < Math.min(cx, cw); x++) {
+          const i = (y * cw + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255;
+        }
+      }
+    }
+    g.putImageData(id, pad, pad);
+    return { canvas: c, x0, y0, scale, pad };
+  }
+  // 行の左端に残ったバッジ／フレームの細い縦線を除外した開始位置を返す
+  trimLeftSliver(x0, x1, y0, y1, thr = 135) {
+    const u = this.u;
+    const cols = [];
+    for (let x = x0; x <= x1; x++) {
+      let on = false;
+      for (let y = y0; y < y1 && !on; y++) if (this.lum(x, y) < thr) on = true;
+      cols.push(on);
+    }
+    const runs = [];
+    let s = -1;
+    for (let i = 0; i <= cols.length; i++) {
+      if (i < cols.length && cols[i]) { if (s < 0) s = i; }
+      else if (s >= 0) { runs.push([s, i]); s = -1; }
+    }
+    if (runs.length >= 2 && runs[0][1] - runs[0][0] <= 7 * u && runs[1][0] - runs[0][1] >= 3 * u) return x0 + runs[1][0];
+    return x0;
+  }
+  // 指定範囲で「暗い文字」の行を水平投影で検出
+  textLines(x0, x1, y0, y1, { thr = 135, minFrac = 0.012, maxFrac = 0.72, gap = 2 } = {}) {
+    x0 = this.clampX(x0); x1 = this.clampX(x1); y0 = this.clampY(y0); y1 = this.clampY(y1);
+    const width = x1 - x0 + 1;
+    const rows = [];
+    for (let y = y0; y <= y1; y++) {
+      let n = 0;
+      for (let x = x0; x <= x1; x++) if (this.lum(x, y) < thr) n++;
+      const f = n / width;
+      rows.push(f > minFrac && f < maxFrac);
+    }
+    const lines = [];
+    let s = -1, lastOn = -1;
+    for (let i = 0; i <= rows.length; i++) {
+      const on = i < rows.length && rows[i];
+      if (on) { if (s < 0) s = i; lastOn = i; }
+      else if (s >= 0 && (i - lastOn > gap || i === rows.length)) {
+        lines.push({ y0: y0 + s, y1: y0 + lastOn + 1 }); s = -1;
+      }
+    }
+    // 横方向の範囲
+    for (const L of lines) {
+      let mnx = x1, mxx = x0;
+      for (let y = L.y0; y < L.y1; y++) for (let x = x0; x <= x1; x++) {
+        if (this.lum(x, y) < thr) { if (x < mnx) mnx = x; if (x > mxx) mxx = x; }
+      }
+      L.x0 = mnx; L.x1 = mxx; L.h = L.y1 - L.y0; L.yc = (L.y0 + L.y1) / 2;
+    }
+    return lines;
+  }
+  // 行の背景色を分類
+  rowClass(yc) {
+    const u = this.u;
+    const s = this.stats(0.70 * this.W, yc - 45 * u, 0.955 * this.W, yc + 45 * u, (r, g, b, L) => L >= 150);
+    if (s.frac < 0.55) return { cls: 'other', s };
+    let cls = 'pale';
+    if (s.r > 200 && s.g > 150 && s.r - s.b > 70 && s.g - s.b > 40) cls = 'gold';
+    else if (s.r > 170 && s.r - s.b > 40) cls = 'bronze';
+    else if (s.b - s.r > 55) cls = 'blue';
+    return { cls, s };
+  }
+
+  async run(engine, progress) {
+    const { W, H, u } = this;
+    if (H / W < 1.4) throw new UserError(MSG.notRanking);
+
+    /* ---- 1. 上部の見出し・タブをOCRして種類判定 ---- */
+    progress(30, '画面の種類を判定中…');
+    const topH = Math.min(H - 1, Math.round(430 * u));
+    const top = this.crop(0, 0, W - 1, topH, { mode: 'light', scale: 1 });
+    const topData = await ocrText(engine.txt, top.canvas, 11);
+    const topLines = linesOf(topData).map((l) => ({
+      text: l.text.replace(/\s+/g, ''),
+      yc: (l.bbox.y0 + l.bbox.y1) / 2 - top.pad,
+    }));
+    const allTop = topLines.map((l) => l.text).join('|');
+    this.debug.topText = allTop;
+    const score = (keys) => keys.reduce((s, k) => s + (allTop.includes(k) ? 1 : 0), 0);
+    const vsScore = score(['Pt', 'PT', '本日', '今週', 'プレイヤ', 'レイヤー', '同盟', '自分']);
+    const donScore = score(['実力', '寄付', '毎日', '毎週', '名称', '週間', '寄']);
+    this.debug.scores = { vsScore, donScore };
+    if (vsScore === 0 && donScore === 0) throw new UserError(MSG.notRanking);
+    const type = vsScore >= donScore ? 'vs' : 'don';
+    this.type = type;
+
+    // タブの位置（OCR結果から。なければ見出しからの相対位置）
+    const tabLine = topLines.find((l) => /本日|今週|毎日|毎週|日ラン|週ラン|日寄|週寄/.test(l.text));
+    const titleLine = topLines.find((l) => /Pt|実力/.test(l.text) && /ラン|ング/.test(l.text));
+    let tabY = tabLine ? tabLine.yc : titleLine ? titleLine.yc + 103 * u : 232 * u;
+    if (tabLine && titleLine && tabLine.yc <= titleLine.yc) tabY = titleLine.yc + 103 * u;
+    this.debug.tabY = tabY;
+
+    /* ---- 2. タブ・チェックの判定（色解析） ---- */
+    const tabSide = () => {
+      const h = 20 * u;
+      const L = this.stats(0.22 * W, tabY - h, 0.46 * W, tabY + h);
+      const R = this.stats(0.54 * W, tabY - h, 0.78 * W, tabY + h);
+      const l = L.b - L.r, r = R.b - R.r;
+      this.debug.tab = { l, r };
+      if (r - l > 18) return 'right';
+      if (l - r > 18) return 'left';
+      return null;
+    };
+
+    if (type === 'vs') {
+      const side = tabSide();
+      if (side === 'left') throw new UserError(MSG.vsWeekly);
+      if (side !== 'right') {
+        if (/本日/.test(allTop) && !/今週/.test(allTop)) throw new UserError(MSG.vsWeekly);
+        throw new UserError(MSG.unreadable);
+      }
+      // 右上の「自分の同盟」チェック（緑）
+      const yMax = Math.max(40 * u, tabY - 45 * u);
+      let green = 0;
+      const x0 = Math.round(0.72 * W), y1 = Math.round(yMax);
+      for (let y = 0; y < y1; y++) for (let x = x0; x < W; x++) {
+        const i = (y * W + x) * 4, r = this.px[i], g = this.px[i + 1], b = this.px[i + 2];
+        if (g > 160 && b < 130 && g - b > 80 && g - r > 10) green++;
+      }
+      this.debug.green = green;
+      if (green < 60 * u * u) throw new UserError(MSG.vsAlliance);
+    } else {
+      // 下部タブ（戦力 / 撃破 / 寄付）：選択中のアイコンは明るい
+      const xs = [0.578, 0.747, 0.915];
+      const half = 30 * u;
+      const best = xs.map((fx) => {
+        let mx = 0;
+        for (let yc = H - 210 * u; yc <= H - 25 * u; yc += 6 * u) {
+          const s = this.stats(fx * W - half, yc - half, fx * W + half, yc + half);
+          if (s.l > mx) mx = s.l;
+        }
+        return mx;
+      });
+      this.debug.nav = best;
+      const other = Math.max(best[0], best[1]);
+      if (other > 150 && other - best[2] > 35) throw new UserError(MSG.donTab);
+      if (!(best[2] > 150 && best[2] - other > 35)) {
+        if (!/週間寄付|間寄付|日間寄付/.test(allTop)) throw new UserError(MSG.donTab);
+      }
+      const side = tabSide();
+      if (side === 'left') throw new UserError(MSG.donWeekly);
+      if (side !== 'right') {
+        if (/毎日/.test(allTop) && !/毎週/.test(allTop)) throw new UserError(MSG.donWeekly);
+        throw new UserError(MSG.unreadable);
+      }
+    }
+
+    /* ---- 3. ポイント列の行検出 ---- */
+    progress(45, 'ポイントを読み取り中…');
+    const yStart = tabY + 40 * u;
+    const px0 = 0.70 * W, px1 = 0.958 * W;
+    let lines = this.textLines(px0, px1, yStart, H - 1)
+      .filter((l) => l.h >= 11 * u && l.h <= 60 * u && l.x1 - l.x0 > 25 * u);
+    if (!lines.length) throw new UserError(MSG.top7);
+    const medH = lines.map((l) => l.h).sort((a, b) => a - b)[Math.floor(lines.length / 2)];
+    lines = lines.filter((l) => l.h >= medH * 0.75 && l.h <= medH * 1.6);
+    // 背景色でカード上の行に限定
+    for (const l of lines) Object.assign(l, this.rowClass(l.yc));
+    lines = lines.filter((l) => l.cls !== 'other').slice(0, 12);
+    this.debug.lines = lines.map((l) => ({ y: Math.round(l.yc), h: l.h, cls: l.cls }));
+
+    // 自分の順位枠（最下部に固定表示される青い枠）を除外
+    let selfLine = null;
+    if (lines.length >= 4) {
+      const last = lines[lines.length - 1];
+      if (last.cls === 'blue') selfLine = lines.pop();
+    }
+    if (!lines.length || lines[0].cls !== 'gold') throw new UserError(MSG.top7);
+    if (lines.length < 7) throw new UserError(MSG.top7);
+
+    // 数字をOCR
+    const readDigits = async (l) => {
+      const pad = Math.round(l.h * 0.35);
+      const base = Math.max(1, Math.min(3, 44 / l.h));
+      let best = null;
+      // 桁区切りが崩れた場合は倍率を変えて再読込
+      for (const scale of [base, base * 1.5, Math.max(1, base * 0.7), base * 2]) {
+        const cr = this.crop(l.x0 - pad, l.y0 - pad, l.x1 + pad, l.y1 + pad, { scale, mode: 'dark' });
+        const d = await ocrDigits(engine.num, cr.canvas);
+        const raw = (d.text || '').replace(/\s+/g, '');
+        const r = { raw, val: parsePoints(raw), conf: d.confidence, wellFormed: /^\d{1,3}([,.]\d{3})*$/.test(raw) };
+        if (!best || (r.wellFormed && !best.wellFormed) || (r.wellFormed === best.wellFormed && r.conf > best.conf)) best = r;
+        if (r.wellFormed && r.conf >= 60) break;
+      }
+      return best;
+    };
+    const pts = [];
+    const nLines = Math.min(lines.length, 9);
+    for (let i = 0; i < nLines; i++) {
+      pts.push({ ...lines[i], ...(await readDigits(lines[i])) });
+      progress(45 + (i + 1) / nLines * 20);
+    }
+    if (selfLine) Object.assign(selfLine, await readDigits(selfLine));
+    // 近すぎる行（同じカード内の別要素）は桁数の多い方を残す
+    const rows = [];
+    for (const p of pts) {
+      const prev = rows[rows.length - 1];
+      if (prev && p.yc - prev.yc < 90 * u) {
+        if ((p.val ? String(p.val).length : 0) > (prev.val ? String(prev.val).length : 0)) rows[rows.length - 1] = p;
+        continue;
+      }
+      rows.push(p);
+    }
+    if (rows.length < 7) throw new UserError(MSG.top7);
+    const top7 = rows.slice(0, 7);
+    const diffs = [];
+    for (let i = 1; i < 7; i++) diffs.push(top7[i].yc - top7[i - 1].yc);
+    const pitch = diffs.slice().sort((a, b) => a - b)[3];
+    if (diffs.some((d) => d > pitch * 1.5)) throw new UserError(MSG.noPoints);
+    if (top7.some((r) => r.val == null)) throw new UserError(MSG.noPoints);
+    if (top7[1].cls === 'gold' || top7[2].cls === 'gold') throw new UserError(MSG.unreadable);
+    // 4〜7位に「自分の枠」が混ざっている＝7位が自分の枠に隠れている
+    for (let i = 3; i < 7; i++) {
+      if (top7[i].cls === 'blue' && !(selfLine && selfLine.val === top7[i].val)) throw new UserError(MSG.top7);
+    }
+    this.debug.points = top7.map((r) => r.raw);
+
+    /* ---- 4. 名前の読み取り ---- */
+    progress(66, 'プレイヤー名を読み取り中…');
+    const out = [];
+    for (let i = 0; i < 7; i++) {
+      const r = top7[i];
+      const nx0 = (type === 'vs' ? 0.333 : 0.374) * W;
+      const nx1 = Math.min(r.x0 - 14 * u, 0.86 * W);
+      const band = type === 'vs' ? [r.yc - 62 * u, r.yc + 40 * u] : [r.yc - 48 * u, r.yc + 48 * u];
+      let nl = this.textLines(nx0, nx1, band[0], band[1], { minFrac: 0.006, maxFrac: 0.9, gap: Math.round(2 * u) })
+        .filter((l) => l.h >= 10 * u);
+      let line = null;
+      if (type === 'vs') {
+        // 名前は上段、同盟タグ（[HuN]Hunter）は下段
+        const above = nl.filter((l) => l.yc < r.yc + 2 * u);
+        line = above.length ? above[0] : nl[0];
+      } else {
+        line = nl.slice().sort((a, b) => Math.abs(a.yc - r.yc) - Math.abs(b.yc - r.yc))[0];
+      }
+      let name = '', rawName = '', conf = 0;
+      if (line) {
+        let y0 = line.y0, y1 = line.y1;
+        if (type === 'vs' && line.h > 42 * u) y1 = Math.min(y1, r.yc + 2 * u); // タグと結合した場合は上側のみ
+        const h = y1 - y0;
+        const pad = Math.round(h * 0.3);
+        const scale = Math.max(1, Math.min(3.5, 52 / h));
+        const lx0 = this.trimLeftSliver(line.x0, line.x1, y0, y1);
+        const cr = this.crop(lx0 - pad, y0 - pad, line.x1 + pad, y1 + pad, { scale, mode: 'dark', clipX0: lx0 - 2 * u });
+        const res = await ocrName(engine, cr.canvas);
+        rawName = cleanName(res.text, type, true);
+        name = cleanName(res.text, type);
+        conf = res.confidence;
+        r.nameBox = { x0: lx0, y0, x1: line.x1, y1 };
+      }
+      out.push({ name, ocrName: rawName, nameConf: conf, points: r.val, ptConf: r.conf, wellFormed: r.wellFormed, box: r });
+      progress(66 + (i + 1) / 7 * 32);
+    }
+    if (out.some((o) => !o.name)) throw new UserError(MSG.noName);
+    this.debug.names = out.map((o) => o.name);
+    return { type, rows: out };
+  }
+}
+
+function cleanName(t, type, raw = false) {
+  let s = String(t || '').normalize('NFKC').replace(/[\r\n]+/g, ' ').trim();
+  // 日本語OCRが入れる文字間スペースを除去
+  s = s.replace(/\s+/g, '');
+  if (type === 'vs') s = s.replace(/\[[^\]]*\].*$/, '').replace(/\[?HuN\]?Hunter.*$/i, '');
+  // 先頭・末尾のゴミ記号
+  s = s.replace(/^[|\]\)}'"`,.:;!_\-—~=]+/, '').replace(/[|\[\({'"`,:;_\-—~=]+$/, '');
+  // このフォントの「6」は é と誤認されやすい（数字の直前のみ補正）
+  s = s.replace(/[éè](?=\d)/g, '6');
+  // ★ は英語モデルで * や % に化けやすい
+  s = s.replace(/^[*%＊✱✲✳☆#]+(?=\S)/, '★').replace(/(?<=\S)[*%＊✱✲✳☆#]+$/, '★');
+  s = s.trim();
+  if (raw) return s;
+  const fixed = state.fixes[s];
+  return fixed ? fixed : canonicalName(s);
+}
+
+/* =========================================================
+   検出結果のサムネイル
+   ========================================================= */
+function drawThumb(an, rows) {
+  const tc = $('thumbCanvas');
+  const maxH = 720;
+  const f = Math.min(1, maxH / an.H);
+  tc.width = Math.round(an.W * f); tc.height = Math.round(an.H * f);
+  const g = tc.getContext('2d');
+  g.drawImage(an.canvas, 0, 0, tc.width, tc.height);
+  if (rows) {
+    g.lineWidth = 2;
+    rows.forEach((o, i) => {
+      const r = o.box;
+      g.strokeStyle = '#34d399';
+      g.strokeRect(r.x0 * f - 3, r.y0 * f - 3, (r.x1 - r.x0) * f + 6, (r.y1 - r.y0) * f + 6);
+      if (r.nameBox) {
+        const b = r.nameBox;
+        g.strokeStyle = '#ffcf4a';
+        g.strokeRect(b.x0 * f - 3, b.y0 * f - 3, (b.x1 - b.x0) * f + 6, (b.y1 - b.y0) * f + 6);
+      }
+      g.fillStyle = '#ff3d71'; g.font = `bold ${Math.round(14)}px sans-serif`;
+      g.fillText(DAYS[i], 4, r.yc * f + 5);
+    });
+  }
+  $('thumb').style.display = 'block';
+}
+
+/* =========================================================
+   メイン処理
+   ========================================================= */
+let busy = false;
+async function handleFile(file) {
+  if (!file || busy) return;
+  busy = true;
+  hideAlert();
+  $('previewCard').classList.add('hidden');
+  $('outputCard').classList.add('hidden');
+  $('thumb').style.display = 'none';
+  $('uploadLabel').style.pointerEvents = 'none';
+  let url = null;
+  let poll = null;
+  try {
+    setProgress(3, '画像を読み込み中…');
+    const loaded = await loadImage(file);
+    url = loaded.url;
+    const an = new Analyzer(loaded.img);
+    drawThumb(an, null);
+    setProgress(6, '文字認識エンジンを準備中…（初回のみ数秒〜数十秒）');
+    poll = setInterval(() => setProgress(6 + engineProgress * 20), 250);
+    let engine;
+    try { engine = await getEngine(); } catch (e) { throw e instanceof UserError ? e : new UserError(MSG.engine); }
+    clearInterval(poll); poll = null;
+    window.__debug = an.debug;
+    const result = await an.run(engine, setProgress);
+    drawThumb(an, result.rows);
+
+    state.type = result.type;
+    state.rows = result.rows.map((o, i, arr) => {
+      const prev = i > 0 ? arr[i - 1].points : null;
+      const low = (!state.fixes[o.ocrName] && o.nameConf < 70) || o.ptConf < 70 || !o.wellFormed || (prev != null && o.points > prev);
+      return { name: o.name, ocrName: o.ocrName, points: o.points, low };
+    });
+    const badge = $('typeBadge');
+    badge.className = 'badge ' + result.type;
+    badge.textContent = result.type === 'vs' ? 'VS（Ptランキング）' : '寄付（実力ランキング）';
+    renderRanks();
+    renderOutput();
+    $('previewCard').classList.remove('hidden');
+    $('outputCard').classList.remove('hidden');
+    setProgress(100, '完了！');
+    const lowCount = state.rows.filter((r) => r.low).length;
+    if (lowCount) showAlert('warn', `読み取り完了。${lowCount}件の行が要確認です（オレンジ枠）。内容を確認してください。`);
+    else showAlert('ok', '読み取り完了！内容を確認してコピーしてください。');
+    setTimeout(hideProgress, 600);
+    setTimeout(() => $('previewCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+  } catch (e) {
+    console.error(e);
+    if (poll) clearInterval(poll);
+    hideProgress();
+    state.type = null; state.rows = [];
+    showAlert('err', e instanceof UserError ? e.message : MSG.unreadable);
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+    $('uploadLabel').style.pointerEvents = '';
+    $('file').value = '';
+    busy = false;
+  }
+}
+
+/* =========================================================
+   初期化
+   ========================================================= */
+function init() {
+  state.autoMonday = computeAutoMonday();
+  state.monday = state.autoMonday;
+  renderDates();
+  renderPairs();
+
+  $('file').addEventListener('change', (e) => handleFile(e.target.files && e.target.files[0]));
+  // 画像選択をタップした時点でOCRエンジンの準備を開始
+  $('uploadLabel').addEventListener('click', () => { getEngine().catch(() => {}); });
+
+  $('prevWeek').addEventListener('click', () => { state.monday = addDays(state.monday, -7); renderDates(); });
+  $('nextWeek').addEventListener('click', () => { state.monday = addDays(state.monday, 7); renderDates(); });
+  $('resetWeek').addEventListener('click', () => { state.autoMonday = computeAutoMonday(); state.monday = state.autoMonday; renderDates(); toast('自動計算に戻しました'); });
+  $('mondayInput').addEventListener('change', (e) => {
+    const v = e.target.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    const [y, m, d] = v.split('-').map(Number);
+    state.monday = toMonday(new Date(y, m - 1, d));
+    renderDates();
+  });
+
+  $('addPair').addEventListener('click', () => {
+    state.pairs.push({ sub: '', main: '' }); savePairs(); renderPairs();
+    const ins = $('pairs').querySelectorAll('.pair:last-child input');
+    if (ins[0]) ins[0].focus();
+  });
+  $('resetPairs').addEventListener('click', () => {
+    if (!confirm('サブアカウント設定を初期状態に戻しますか？')) return;
+    state.pairs = DEFAULT_PAIRS.map((p) => ({ ...p })); savePairs(); renderPairs(); renderRanksOut(); renderOutput();
+  });
+
+  $('copyBtn').addEventListener('click', async () => {
+    const t = $('output').value;
+    if (!t) return;
+    const ok = await copyText(t);
+    toast(ok ? 'コピーしました！' : 'コピーできませんでした。長押しで選択してコピーしてください', !ok);
+  });
+}
+init();
+
+// テスト用に公開
+window.XCR = { computeAutoMonday, fmtMillion, fmtDate, buildAnnouncement, state, displayName, Analyzer };
+</script>
+</body>
+</html>
