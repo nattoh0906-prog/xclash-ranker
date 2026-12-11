@@ -139,12 +139,22 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
 .help p,.help li{font-size:14px;color:#d3dcf7}
 .help ul,.help ol{padding-left:20px;margin:8px 0}
 .help li{margin:4px 0}
-.help .toc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.help .toc a{display:block;padding:10px 12px;border-radius:12px;background:#0f1734;border:1px solid var(--line);color:var(--text);
-  text-decoration:none;font-size:13px;font-weight:700}
-.help .flow{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.flow li{display:flex;gap:10px;align-items:center;background:#0f1734;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0}
-.flow .ic{font-size:24px;flex:none;width:32px;text-align:center}
+.help .toc{display:grid;gap:8px}
+.help .toc a{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(47,168,255,.16),rgba(106,92,255,.16));border:1px solid rgba(63,182,255,.45);
+  color:var(--text);text-decoration:none;font-size:15px;font-weight:800}
+.help .toc a:active{transform:scale(.98)}
+.help .toc a .ti{font-size:20px;width:26px;text-align:center;flex:none}
+.help .toc a::after{content:"›";margin-left:auto;font-size:24px;line-height:1;color:var(--accent);font-weight:400}
+.help .flow{margin:0;padding:0;list-style:none;position:relative}
+.help .flow li{position:relative;display:flex;gap:12px;align-items:flex-start;margin:0;padding:0 0 16px}
+.help .flow li:last-child{padding-bottom:0}
+.help .flow li:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:2px;width:2px;
+  background:linear-gradient(var(--accent),var(--accent2));opacity:.5}
+.flow .no{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;
+  color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.flow .tx{padding-top:2px;font-size:14px;color:#d3dcf7}
+.flow .tx b{font-size:15px;color:var(--text)}
 .mocks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .mocks.one{grid-template-columns:minmax(0,260px);justify-content:center}
 .mock{margin:0;text-align:center}
@@ -259,20 +269,26 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
 
     <section class="card">
       <h3>🗺️ 全体の流れ</h3>
+      <p style="margin:0 0 12px">この4ステップでアナウンスが完成します。</p>
       <ol class="flow">
-        <li><span class="ic">📸</span><div><b>ゲームでスクショ</b><br><small>決められた画面・タブで撮影</small></div></li>
-        <li><span class="ic">📤</span><div><b>このアプリで画像を選ぶ</b><br><small>自動で種類を判別して1〜7位を読み取り</small></div></li>
-        <li><span class="ic">✏️</span><div><b>結果を確認・修正</b><br><small>名前やポイントの読み間違いを直す</small></div></li>
-        <li><span class="ic">📋</span><div><b>コピーして同盟チャットへ貼り付け</b><br><small>ボタン1つでコピー</small></div></li>
+        <li><span class="no">1</span><div class="tx"><b>📸 ゲームでスクショ</b><br>決められた画面・タブで撮影</div></li>
+        <li><span class="no">2</span><div class="tx"><b>📤 このアプリで画像を選ぶ</b><br>自動で種類を判別して1〜7位を読み取り</div></li>
+        <li><span class="no">3</span><div class="tx"><b>✏️ 結果を確認・修正</b><br>名前やポイントの読み間違いを直す</div></li>
+        <li><span class="no">4</span><div class="tx"><b>📋 コピーして同盟チャットへ貼り付け</b><br>ボタン1つでコピー</div></li>
       </ol>
-      <div class="toc" style="margin-top:12px">
-        <a href="#h-vs">⚔️ VSランキングの撮り方</a>
-        <a href="#h-don">💰 寄付ランキングの撮り方</a>
-        <a href="#h-check">✏️ 結果の確認・修正</a>
-        <a href="#h-date">📅 対象期間について</a>
-        <a href="#h-sub">👥 サブアカウント設定</a>
-        <a href="#h-err">⚠️ エラーが出たとき</a>
-      </div>
+    </section>
+
+    <section class="card">
+      <h3>🔎 知りたいことから探す</h3>
+      <p style="margin:0 0 12px">タップすると、それぞれの説明へ移動します。</p>
+      <nav class="toc" aria-label="ヘルプの目次">
+        <a href="#h-vs"><span class="ti">⚔️</span>VSランキングの撮り方</a>
+        <a href="#h-don"><span class="ti">💰</span>寄付ランキングの撮り方</a>
+        <a href="#h-check"><span class="ti">✏️</span>結果の確認・修正</a>
+        <a href="#h-date"><span class="ti">📅</span>対象期間について</a>
+        <a href="#h-sub"><span class="ti">👥</span>サブアカウント設定</a>
+        <a href="#h-err"><span class="ti">⚠️</span>エラーが出たとき</a>
+      </nav>
     </section>
 
     <section class="card" id="h-vs">
@@ -1327,7 +1343,9 @@ function initHelp() {
   document.querySelectorAll('#help .toc a').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     const t = document.querySelector(a.getAttribute('href'));
-    if (t) $('help').scrollTo({ top: t.offsetTop - 70, behavior: 'smooth' });
+    if (!t) return;
+    const h = $('help'), bar = h.querySelector('.hbar').offsetHeight;
+    h.scrollTo({ top: h.scrollTop + t.getBoundingClientRect().top - bar - 8, behavior: 'smooth' });
   }));
   // Android の戻るボタン・ブラウザの戻るでヘルプを閉じる
   window.addEventListener('popstate', () => { if (!$('help').hidden) closeHelp(true); });
