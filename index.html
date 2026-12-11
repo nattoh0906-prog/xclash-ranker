@@ -92,6 +92,7 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .ranks{display:grid;gap:10px}
 .rk{background:#0f1734;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;
   grid-template-columns:52px 1fr;gap:8px 10px;align-items:center}
+.rk .snap{grid-column:1/-1;display:block;width:100%;height:auto;border-radius:8px;border:1px solid rgba(255,255,255,.12);cursor:zoom-in}
 .rk.low{border-color:rgba(255,181,71,.7);box-shadow:0 0 0 1px rgba(255,181,71,.25) inset}
 .rk .day{grid-row:span 2;text-align:center;font-weight:900;font-size:14px;border-radius:10px;padding:8px 0;
   background:#1d2a55;color:#cfe0ff}
@@ -190,6 +191,11 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
 .dtbl th{background:#1b2850;color:#cfe0ff;font-weight:800}
 .tip{background:rgba(63,182,255,.08);border:1px solid rgba(63,182,255,.35);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
 .demo-rk{pointer-events:none}
+.snapmock{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:8px;
+  background:linear-gradient(180deg,#eaf4ff,#d3e6fb);color:#1d5a8c;font-weight:800}
+.snapmock .nm{flex:1;min-width:0;line-height:1.2;font-size:14px;color:#1f4d7a}
+.snapmock .nm small{display:block;font-size:11px;color:#2d6fa8}
+.snapmock .pt{font-size:14px}
 .demo-rk .fields{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .demo-rk .fields div{background:#0c1430;border:1px solid #33467f;border-radius:10px;padding:9px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -341,11 +347,13 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
       <h3>✏️ 読み取り結果の確認・修正</h3>
       <p>読み取りが終わると、MON〜SUN（1位〜7位）の表が表示されます。</p>
       <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="snapmock"><span class="nm">Kendrick61<small>[HuN]Hunter</small></span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>7位</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
       </div>
       <ul>
+        <li>各行の上には、<b>元の画像のその行</b> が表示されます。読み取った名前・ポイントと見比べて確認できます（上の例では「Kendrick61」が「Kendricke1」と読み間違えられています）。画像をタップすると、画像全体を拡大できます。</li>
         <li><b style="color:var(--warn)">オレンジ枠</b> の行は、読み取りが不正確な可能性があります。特によく確認してください。</li>
         <li>名前・ポイントの欄を <b>タップすると直接修正</b> できます。下のアナウンスにすぐ反映されます。</li>
         <li>一度直した名前は <b>この端末に記憶</b> され、次回同じ読み間違いがあれば自動で直ります。</li>
@@ -802,11 +810,13 @@ const HELP_HTML = {
       <h3>✏️ Checking and fixing the results</h3>
       <p>When reading is finished, a table for MON–SUN (#1–#7) is shown.</p>
       <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="snapmock"><span class="nm">Kendrick61<small>[HuN]Hunter</small></span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>#7</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
       </div>
       <ul>
+        <li>Above each row, <b>that row from your screenshot</b> is shown, so you can compare it with the name and points that were read (in the example above, “Kendrick61” was misread as “Kendricke1”). Tap the image to view the whole screenshot full screen.</li>
         <li>Rows with an <b style="color:var(--warn)">orange border</b> may have been misread. Please check them carefully.</li>
         <li><b>Tap a name or score to edit it.</b> The announcement below updates right away.</li>
         <li>Names you fix are <b>remembered on this device</b>, so the same misreading is corrected automatically next time.</li>
@@ -933,11 +943,13 @@ WED: Tom.J(T.Jerry) 74.7M
       <h3>✏️ 確認・修改辨識結果</h3>
       <p>辨識完成後，會顯示 MON〜SUN（第1〜7名）的表格。</p>
       <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="snapmock"><span class="nm">Kendrick61<small>[HuN]Hunter</small></span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>第7名</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
       </div>
       <ul>
+        <li>每一行上方會顯示<b>原圖中該行的畫面</b>，可與辨識出的名稱和分數對照確認（上例中「Kendrick61」被誤讀為「Kendricke1」）。點擊圖片可放大顯示整張截圖。</li>
         <li><b style="color:var(--warn)">橘色框</b> 的行可能辨識有誤，請特別仔細確認。</li>
         <li><b>點擊名稱或分數欄即可直接修改</b>，下方的公告會立即更新。</li>
         <li>修改過的名稱會 <b>記憶在此裝置</b>，下次出現同樣的辨識錯誤時會自動修正。</li>
@@ -1064,11 +1076,13 @@ WED: Tom.J(T.Jerry) 74.7M
       <h3>✏️ Menyemak dan membetulkan keputusan</h3>
       <p>Selepas bacaan selesai, jadual MON–SUN (#1–#7) dipaparkan.</p>
       <div class="rk low demo-rk" style="margin:10px 0">
+        <div class="snapmock"><span class="nm">Kendrick61<small>[HuN]Hunter</small></span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>#7</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
       </div>
       <ul>
+        <li>Di atas setiap baris, <b>baris itu daripada tangkapan skrin anda</b> dipaparkan supaya anda boleh membandingkannya dengan nama dan mata yang dibaca (dalam contoh di atas, “Kendrick61” tersalah baca sebagai “Kendricke1”). Ketik imej untuk melihat seluruh tangkapan skrin dalam skrin penuh.</li>
         <li>Baris dengan <b style="color:var(--warn)">bingkai oren</b> mungkin tersalah baca. Sila semak dengan teliti.</li>
         <li><b>Ketik nama atau mata untuk menyuntingnya.</b> Pengumuman di bawah dikemas kini serta-merta.</li>
         <li>Nama yang anda betulkan <b>diingati pada peranti ini</b>, jadi kesilapan yang sama dibetulkan secara automatik pada kali berikutnya.</li>
@@ -1393,13 +1407,17 @@ function renderRanks() {
   state.rows.forEach((r, i) => {
     const el = document.createElement('div');
     el.className = 'rk' + (r.low ? ' low' : '');
-    el.innerHTML = `<div class="day">${DAYS[i]}<small>${t('rank', { n: i + 1 })}</small></div>
+    el.innerHTML = `${r.snap ? `<img class="snap" src="${r.snap}" alt="" role="button" aria-label="${t('zoom.aria')}">` : ''}
+      <div class="day">${DAYS[i]}<small>${t('rank', { n: i + 1 })}</small></div>
       <div class="fields">
         <input type="text" class="nm" aria-label="${t('aria.name', { n: i + 1 })}" autocapitalize="off" autocomplete="off" spellcheck="false">
         <input type="text" class="pt" inputmode="numeric" aria-label="${t('aria.pt', { n: i + 1 })}" autocomplete="off">
       </div>
       <div class="out"></div>`;
     const nm = el.querySelector('.nm'), pt = el.querySelector('.pt');
+    // 切り出し画像をタップすると①と同じ全画面表示（もう一度タップで閉じる）
+    const snap = el.querySelector('.snap');
+    if (snap) snap.addEventListener('click', () => setZoom(true));
     nm.value = r.name; pt.value = fmtComma(r.points);
     nm.addEventListener('input', () => { r.name = nm.value; r.low = false; el.classList.remove('low'); renderRankOut(el, r); renderOutput(); });
     nm.addEventListener('change', () => saveFix(r.ocrName, nm.value));
@@ -1957,6 +1975,22 @@ function cleanName(text, type, raw = false) {
 }
 
 /* =========================================================
+   ③で見比べるための行ごとの切り出し画像
+   ========================================================= */
+function rowSnap(an, r) {
+  const { W, H, u } = an;
+  const yc = r.nameBox ? (Math.min(r.nameBox.y0, r.y0) + Math.max(r.nameBox.y1, r.y1)) / 2 : r.yc;
+  const y0 = Math.max(0, Math.round(yc - 66 * u)), y1 = Math.min(H, Math.round(yc + 66 * u));
+  // 名前の左端〜ポイントの右端（順位の数字とアイコンは省いて文字を大きく見せる）
+  const x0 = Math.max(0, Math.round((r.nameBox ? r.nameBox.x0 : 0.33 * W) - 6 * u)), x1 = Math.min(W, Math.round(r.x1 + 18 * u));
+  const f = Math.min(1, 720 / (x1 - x0));
+  const c = document.createElement('canvas');
+  c.width = Math.round((x1 - x0) * f); c.height = Math.round((y1 - y0) * f);
+  c.getContext('2d').drawImage(an.canvas, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
+/* =========================================================
    検出結果のサムネイル
    ========================================================= */
 function drawThumb(an, rows) {
@@ -2018,7 +2052,7 @@ async function handleFile(file) {
     state.rows = result.rows.map((o, i, arr) => {
       const prev = i > 0 ? arr[i - 1].points : null;
       const low = (!state.fixes[o.ocrName] && !o.dictHit && o.nameConf < 70) || o.ptConf < 70 || !o.wellFormed || (prev != null && o.points > prev);
-      return { name: o.name, ocrName: o.ocrName, points: o.points, low };
+      return { name: o.name, ocrName: o.ocrName, points: o.points, low, snap: rowSnap(an, o.box) };
     });
     const badge = $('typeBadge');
     badge.className = 'badge ' + result.type;
