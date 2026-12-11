@@ -191,10 +191,9 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
 .dtbl th{background:#1b2850;color:#cfe0ff;font-weight:800}
 .tip{background:rgba(63,182,255,.08);border:1px solid rgba(63,182,255,.35);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
 .demo-rk{pointer-events:none}
-.snapmock{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:8px;
+.snapmock{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:3px 10px;border-radius:8px;
   background:linear-gradient(180deg,#eaf4ff,#d3e6fb);color:#1d5a8c;font-weight:800}
 .snapmock .nm{flex:1;min-width:0;line-height:1.2;font-size:14px;color:#1f4d7a}
-.snapmock .nm small{display:block;font-size:11px;color:#2d6fa8}
 .snapmock .pt{font-size:14px}
 .demo-rk .fields{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .demo-rk .fields div{background:#0c1430;border:1px solid #33467f;border-radius:10px;padding:9px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -347,7 +346,7 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
       <h3>✏️ 読み取り結果の確認・修正</h3>
       <p>読み取りが終わると、MON〜SUN（1位〜7位）の表が表示されます。</p>
       <div class="rk low demo-rk" style="margin:10px 0">
-        <div class="snapmock"><span class="nm">Kendrick61<small>[HuN]Hunter</small></span><span class="pt">58,139,294</span></div>
+        <div class="snapmock"><span class="nm">Kendrick61</span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>7位</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
@@ -810,7 +809,7 @@ const HELP_HTML = {
       <h3>✏️ Checking and fixing the results</h3>
       <p>When reading is finished, a table for MON–SUN (#1–#7) is shown.</p>
       <div class="rk low demo-rk" style="margin:10px 0">
-        <div class="snapmock"><span class="nm">Kendrick61<small>[HuN]Hunter</small></span><span class="pt">58,139,294</span></div>
+        <div class="snapmock"><span class="nm">Kendrick61</span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>#7</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
@@ -943,7 +942,7 @@ WED: Tom.J(T.Jerry) 74.7M
       <h3>✏️ 確認・修改辨識結果</h3>
       <p>辨識完成後，會顯示 MON〜SUN（第1〜7名）的表格。</p>
       <div class="rk low demo-rk" style="margin:10px 0">
-        <div class="snapmock"><span class="nm">Kendrick61<small>[HuN]Hunter</small></span><span class="pt">58,139,294</span></div>
+        <div class="snapmock"><span class="nm">Kendrick61</span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>第7名</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
@@ -1076,7 +1075,7 @@ WED: Tom.J(T.Jerry) 74.7M
       <h3>✏️ Menyemak dan membetulkan keputusan</h3>
       <p>Selepas bacaan selesai, jadual MON–SUN (#1–#7) dipaparkan.</p>
       <div class="rk low demo-rk" style="margin:10px 0">
-        <div class="snapmock"><span class="nm">Kendrick61<small>[HuN]Hunter</small></span><span class="pt">58,139,294</span></div>
+        <div class="snapmock"><span class="nm">Kendrick61</span><span class="pt">58,139,294</span></div>
         <div class="day">SUN<small>#7</small></div>
         <div class="fields"><div>Kendricke1</div><div>58,139,294</div></div>
         <div class="out">Kendricke1 58.1M</div>
@@ -1979,14 +1978,23 @@ function cleanName(text, type, raw = false) {
    ========================================================= */
 function rowSnap(an, r) {
   const { W, H, u } = an;
-  const yc = r.nameBox ? (Math.min(r.nameBox.y0, r.y0) + Math.max(r.nameBox.y1, r.y1)) / 2 : r.yc;
-  const y0 = Math.max(0, Math.round(yc - 66 * u)), y1 = Math.min(H, Math.round(yc + 66 * u));
   // 名前の左端〜ポイントの右端（順位の数字とアイコンは省いて文字を大きく見せる）
-  const x0 = Math.max(0, Math.round((r.nameBox ? r.nameBox.x0 : 0.33 * W) - 6 * u)), x1 = Math.min(W, Math.round(r.x1 + 18 * u));
+  const nb = r.nameBox || { x0: 0.33 * W, y0: r.y0, x1: r.x0 - 20 * u, y1: r.y1 };
+  const x0 = Math.max(0, Math.round(nb.x0 - 6 * u)), x1 = Math.min(W, Math.round(r.x1 + 18 * u));
+  const pad = 7 * u;
+  // 高さは名前とポイントの文字だけ。VSは名前が上・ポイントが中央でずれているので、
+  // 名前の帯を全幅で描いたあと、右側をポイントの帯で上書きして1行にまとめる（同盟タグは入れない）
+  const h = Math.round(Math.max(nb.y1 - nb.y0, r.y1 - r.y0) + pad * 2);
+  const band = (yc) => Math.max(0, Math.min(H - h, Math.round(yc - h / 2)));
+  // 名前の帯は下端を名前のすぐ下にそろえる（余った高さは上側に回し、下の同盟タグを入れない）
+  const ny = Math.max(0, Math.min(H - h, Math.round(nb.y1 + 3 * u - h))), py = band((r.y0 + r.y1) / 2);
+  const px0 = Math.max(x0, Math.round(Math.max(nb.x1 + 4 * u, r.x0 - 12 * u)));
   const f = Math.min(1, 720 / (x1 - x0));
   const c = document.createElement('canvas');
-  c.width = Math.round((x1 - x0) * f); c.height = Math.round((y1 - y0) * f);
-  c.getContext('2d').drawImage(an.canvas, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+  c.width = Math.round((x1 - x0) * f); c.height = Math.round(h * f);
+  const g = c.getContext('2d');
+  g.drawImage(an.canvas, x0, ny, x1 - x0, h, 0, 0, c.width, c.height);
+  g.drawImage(an.canvas, px0, py, x1 - px0, h, (px0 - x0) * f, 0, (x1 - px0) * f, c.height);
   return c.toDataURL('image/jpeg', 0.85);
 }
 
