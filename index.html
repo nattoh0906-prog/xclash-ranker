@@ -205,9 +205,12 @@ const DAYS = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
 const DEFAULT_PAIRS = [
   { sub: 'Tom.J', main: 'T.Jerry' },
   { sub: 'janX6n', main: 'JØN9xn' },
+  { sub: '魚仔', main: 'Miwong' },
+  { sub: '>TIM<', main: 'Miwong' },
 ];
 const LS_PAIRS = 'xclash-ranker.subAccounts.v1';
 const LS_FIXES = 'xclash-ranker.nameFixes.v1';
+const LS_SEEN = 'xclash-ranker.seenDefaults.v1'; // 取り込み済みの初期値（削除したものを復活させないため）
 const MSG = {
   notRanking: 'ランキングの画像ではありません。X-ClashのPtランキングまたは実力ランキングのスクリーンショットをアップロードしてください。',
   vsWeekly: '『今週ランキング』タブに切り替えた状態の画像をアップロードしてください。',
@@ -267,15 +270,30 @@ function renderDates() {
 /* =========================================================
    サブアカウント
    ========================================================= */
+function pairId(p) { return `${p.sub.trim()}→${p.main.trim()}`; }
 function loadPairs() {
+  let pairs = null, seen = [];
   try {
     const raw = localStorage.getItem(LS_PAIRS);
     if (raw) {
       const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) return arr.filter((p) => p && typeof p.sub === 'string' && typeof p.main === 'string');
+      if (Array.isArray(arr)) pairs = arr.filter((p) => p && typeof p.sub === 'string' && typeof p.main === 'string');
     }
+    const sr = JSON.parse(localStorage.getItem(LS_SEEN) || '[]');
+    if (Array.isArray(sr)) seen = sr;
   } catch (e) { /* ignore */ }
-  return DEFAULT_PAIRS.map((p) => ({ ...p }));
+  if (!pairs) return DEFAULT_PAIRS.map((p) => ({ ...p }));
+  // 保存済みの設定に、後から追加された初期値を取り込む（一度取り込んだものは、削除されていても復活させない）
+  let changed = false;
+  for (const d of DEFAULT_PAIRS) {
+    if (seen.includes(pairId(d))) continue;
+    if (!pairs.some((p) => exactKey(p.sub) === exactKey(d.sub))) { pairs.push({ ...d }); changed = true; }
+  }
+  if (changed || seen.length < DEFAULT_PAIRS.length) {
+    try { localStorage.setItem(LS_PAIRS, JSON.stringify(pairs)); } catch (e) { /* ignore */ }
+  }
+  try { localStorage.setItem(LS_SEEN, JSON.stringify([...new Set([...seen, ...DEFAULT_PAIRS.map(pairId)])])); } catch (e) { /* ignore */ }
+  return pairs;
 }
 function loadFixes() {
   try {
@@ -293,6 +311,7 @@ function saveFix(ocr, fixed) {
   try { localStorage.setItem(LS_FIXES, JSON.stringify(state.fixes)); } catch (e) { /* ignore */ }
 }
 function savePairs() {
+  try { localStorage.setItem(LS_SEEN, JSON.stringify(DEFAULT_PAIRS.map(pairId))); } catch (e) { /* ignore */ }
   try { localStorage.setItem(LS_PAIRS, JSON.stringify(state.pairs)); } catch (e) { /* ignore */ }
 }
 // OCRの揺れを吸収する比較用キー
