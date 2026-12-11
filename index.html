@@ -55,7 +55,14 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .upload b{display:block;margin-top:6px;font-size:17px}
 .upload span{color:var(--muted);font-size:12px}
 .thumb{display:none;margin-top:12px;text-align:center}
-.thumb canvas{max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--line)}
+.thumb canvas{max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.thumb small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.thumb.zoom{position:fixed;inset:0;z-index:40;margin:0;display:flex !important;align-items:center;justify-content:center;
+  background:rgba(4,7,18,.94);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:fadein .15s ease}
+.thumb.zoom canvas{max-width:100vw;max-height:100vh;max-height:100dvh;width:auto;height:auto;border:0;border-radius:0;cursor:zoom-out}
+.thumb.zoom small{display:none}
+body.noscroll{overflow:hidden}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
 .progress{display:none;margin-top:14px}
 .bar{height:10px;border-radius:99px;background:#0e1530;overflow:hidden;border:1px solid var(--line)}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
@@ -142,7 +149,7 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
     <input type="file" id="file" accept="image/*">
     <div class="progress" id="progress"><div class="bar"><i id="barFill"></i></div><p id="progressText">準備中…</p></div>
     <div class="alert" id="alert" role="alert"></div>
-    <div class="thumb" id="thumb"><canvas id="thumbCanvas"></canvas></div>
+    <div class="thumb" id="thumb" role="button" aria-label="画像を拡大表示"><canvas id="thumbCanvas"></canvas><small>🔍 タップで拡大</small></div>
   </section>
 
   <!-- STEP 2 -->
@@ -930,13 +937,13 @@ function cleanName(t, type, raw = false) {
    ========================================================= */
 function drawThumb(an, rows) {
   const tc = $('thumbCanvas');
-  const maxH = 720;
+  const maxH = 1800;
   const f = Math.min(1, maxH / an.H);
   tc.width = Math.round(an.W * f); tc.height = Math.round(an.H * f);
   const g = tc.getContext('2d');
   g.drawImage(an.canvas, 0, 0, tc.width, tc.height);
   if (rows) {
-    g.lineWidth = 2;
+    const k = tc.height / 720; g.lineWidth = 2 * k;
     rows.forEach((o, i) => {
       const r = o.box;
       g.strokeStyle = '#34d399';
@@ -946,8 +953,8 @@ function drawThumb(an, rows) {
         g.strokeStyle = '#ffcf4a';
         g.strokeRect(b.x0 * f - 3, b.y0 * f - 3, (b.x1 - b.x0) * f + 6, (b.y1 - b.y0) * f + 6);
       }
-      g.fillStyle = '#ff3d71'; g.font = `bold ${Math.round(14)}px sans-serif`;
-      g.fillText(DAYS[i], 4, r.yc * f + 5);
+      g.fillStyle = '#ff3d71'; g.font = `bold ${Math.round(14 * k)}px sans-serif`;
+      g.fillText(DAYS[i], 4 * k, r.yc * f + 5 * k);
     });
   }
   $('thumb').style.display = 'block';
@@ -963,6 +970,7 @@ async function handleFile(file) {
   hideAlert();
   $('previewCard').classList.add('hidden');
   $('outputCard').classList.add('hidden');
+  setZoom(false);
   $('thumb').style.display = 'none';
   $('uploadLabel').style.pointerEvents = 'none';
   let url = null;
@@ -1018,7 +1026,14 @@ async function handleFile(file) {
 /* =========================================================
    初期化
    ========================================================= */
+function setZoom(on) {
+  $('thumb').classList.toggle('zoom', on);
+  document.body.classList.toggle('noscroll', on);
+}
 function init() {
+  // 画像タップで全画面表示 ⇔ もう一度タップで元に戻す
+  $('thumb').addEventListener('click', () => setZoom(!$('thumb').classList.contains('zoom')));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setZoom(false); });
   state.autoMonday = computeAutoMonday();
   state.monday = state.autoMonday;
   renderDates();
