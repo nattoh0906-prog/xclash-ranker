@@ -57,6 +57,12 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .thumb{display:none;margin-top:12px;text-align:center}
 .thumb canvas{max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
 .thumb small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.thumb .tlabel{display:none}
+/* 画面が短い人の2枚表示（横並び） */
+.thumbs.two{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.thumbs.two .thumb{flex:1;min-width:0;margin-top:0}
+.thumbs.two .thumb .tlabel{display:block;margin-top:4px;font-size:13px;color:var(--text)}
+.thumb.zoom .tlabel{display:none}
 .thumb.zoom{position:fixed;inset:0;z-index:40;margin:0;display:flex !important;align-items:center;justify-content:center;
   background:rgba(4,7,18,.94);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:fadein .15s ease}
 .thumb.zoom canvas{max-width:100vw;max-height:100vh;max-height:100dvh;width:auto;height:auto;border:0;border-radius:0;cursor:zoom-out}
@@ -74,6 +80,7 @@ body.noscroll{overflow:hidden}
 .alert{display:none;margin-top:14px;padding:14px;border-radius:12px;font-weight:700;font-size:15px}
 .alert.err{display:block;background:rgba(255,93,115,.12);border:1px solid rgba(255,93,115,.55);color:#ffc2cc}
 .alert.ok{display:block;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.5);color:#b8f5dc}
+.alert img.alertsnap{display:block;width:100%;height:auto;margin-top:10px;border-radius:8px;border:1px solid rgba(255,255,255,.2)}
 .alert.warn{display:block;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.5);color:#ffe0ad}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:900;letter-spacing:.05em}
 .badge.vs{background:rgba(63,182,255,.18);color:#8fd4ff;border:1px solid rgba(63,182,255,.5)}
@@ -230,7 +237,10 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
     <input type="file" id="file" accept="image/*">
     <div class="progress" id="progress"><div class="bar"><i id="barFill"></i></div><p id="progressText"></p></div>
     <div class="alert" id="alert" role="alert"></div>
-    <div class="thumb" id="thumb" role="button" data-i18n-aria="zoom.aria" aria-label="画像を拡大表示"><canvas id="thumbCanvas"></canvas><small data-i18n="zoom.in">🔍 タップで拡大</small><span class="zoomhint" data-i18n="zoom.out">🔍 タップで閉じる</span></div>
+    <div class="thumbs" id="thumbs">
+      <div class="thumb" id="thumb" role="button" data-i18n-aria="zoom.aria" aria-label="画像を拡大表示"><canvas id="thumbCanvas"></canvas><b class="tlabel" data-i18n="thumb.1">1枚目</b><small data-i18n="zoom.in">🔍 タップで拡大</small><span class="zoomhint" data-i18n="zoom.out">🔍 タップで閉じる</span></div>
+      <div class="thumb" id="thumb2" role="button" data-i18n-aria="zoom.aria" aria-label="画像を拡大表示"><canvas id="thumbCanvas2"></canvas><b class="tlabel" data-i18n="thumb.2">2枚目</b><small data-i18n="zoom.in">🔍 タップで拡大</small><span class="zoomhint" data-i18n="zoom.out">🔍 タップで閉じる</span></div>
+    </div>
   </section>
 
   <!-- STEP 2 -->
@@ -307,6 +317,7 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
       <nav class="toc" aria-label="ヘルプの目次">
         <a href="#h-vs"><span class="ti">⚔️</span>VSランキングの撮り方</a>
         <a href="#h-don"><span class="ti">💰</span>寄付ランキングの撮り方</a>
+        <a href="#h-short"><span class="ti">📱</span>画面が短くて7位まで写らないとき</a>
         <a href="#h-check"><span class="ti">✏️</span>結果の確認・修正</a>
         <a href="#h-date"><span class="ti">📅</span>対象期間について</a>
         <a href="#h-sub"><span class="ti">👥</span>サブアカウント設定</a>
@@ -344,6 +355,24 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
       </div>
       <div class="mocks one"><figure class="mock bad" data-mock="scrolled"><figcaption>❌ 下にスクロールして1位が見えない</figcaption></figure></div>
       <div class="tip">💡 画面の一番下にある <b>自分の順位の枠</b>（例：「11位 自分の名前」）は自動で無視されるので、映っていても大丈夫です。</div>
+    </section>
+
+    <section class="card" id="h-short">
+      <h3>📱 画面が短くて7位まで写らないとき</h3>
+      <p>スマホの画面が短いと、1枚に7位まで入りきらないことがあります。そのときは <b>2枚に分けて</b> 読み込めます。</p>
+      <div class="mocks">
+        <figure class="mock good" data-mock="short-1"><figcaption>① スクロールしないで撮る</figcaption></figure>
+        <figure class="mock good" data-mock="short-2"><figcaption>③「Delta」をいちばん上に合わせて撮る</figcaption></figure>
+      </div>
+      <ol class="points">
+        <li><b>1枚目</b>：ランキングを開いたら、<b>スクロールしないで</b> そのまま撮って選びます。</li>
+        <li>7位まで写っていないと、次のような案内が出ます。
+          <div class="alert warn" style="margin:8px 0 0">📸 7位まで写っていません。ゲーム画面を下にスクロールして、4位「Delta」が画面のいちばん上に来るようにもう一枚撮り、選んでください。<div class="snapmock" style="margin-top:8px"><span class="nm">Delta</span><span class="pt">57,970</span></div></div>
+        </li>
+        <li><b>2枚目</b>：ゲーム画面を下にスクロールして、案内された人を <b>画面のいちばん上</b> に合わせて撮り、もう一度「画像を選択」から選びます。</li>
+      </ol>
+      <p>2枚がつながると、いつもどおり1位〜7位の結果が表示されます。2枚の画像は横に並んで表示され、それぞれタップで拡大できます。</p>
+      <div class="tip">💡 案内された人が画面に写っていれば、多少ずれても大丈夫です。最初からやり直したいときは、もう一度1枚目（スクロールしない画面）を選んでください。</div>
     </section>
 
     <section class="card" id="h-check">
@@ -405,7 +434,9 @@ WED: Tom.J(T.Jerry) 74.7M
         <div><b>『自分の同盟』にチェックをつけた状態の…</b><span>→ 右上の「自分の同盟」にチェックを入れて撮り直してください。</span></div>
         <div><b>『毎週寄付』タブに切り替えた状態の…</b><span>→ 上のタブを「毎週寄付」にして撮り直してください。</span></div>
         <div><b>『寄付』のランキング画像を…</b><span>→ 右下のタブを「寄付」にして撮り直してください。</span></div>
-        <div><b>1位から7位までがすべて映っている…</b><span>→ 一番上までスクロールして、7位まで見える状態で撮り直してください。</span></div>
+        <div><b>1位から7位までがすべて映っている…</b><span>→ ランキングを開いたら、スクロールしないでそのまま撮り直してください。</span></div>
+        <div><b>1枚目の続きの画像ではないようです。</b><span>→ 案内された人が画面のいちばん上に来るようにスクロールして、2枚目を撮り直してください。</span></div>
+        <div><b>まだ7位まで届いていません。</b><span>→ もう少し下までスクロールして、案内された人がいちばん上に来るように2枚目を撮り直してください。</span></div>
         <div><b>文字を読み取れませんでした／ポイントを読み取れませんでした</b><span>→ 縮小・圧縮されていない元のスクショを使ってください。LINE などで送られてきた画像は小さくなっていることがあります。</span></div>
       </div>
     </section>
@@ -504,7 +535,12 @@ const I18N = {
     'err.vsAlliance': '『自分の同盟』にチェックをつけた状態の画像をアップロードしてください。',
     'err.donWeekly': '『毎週寄付』タブに切り替えた状態の画像をアップロードしてください。',
     'err.donTab': '『寄付』のランキング画像をアップロードしてください。',
-    'err.top7': '1位から7位までがすべて映っている画像をアップロードしてください。',
+    'err.top7': '1位から7位までがすべて映っている画像をアップロードしてください。ランキングを開いたら、スクロールしないでそのまま撮ってください。',
+    'more.need': '📸 7位まで写っていません。ゲーム画面を下にスクロールして、{rank}位「{name}」が画面のいちばん上に来るようにもう一枚撮り、選んでください。',
+    'err.notCont': '1枚目の続きの画像ではないようです。{rank}位「{name}」が画面のいちばん上に来るようにスクロールして撮り直し、もう一度選んでください。',
+    'err.notEnough': 'まだ7位まで届いていません。もう少し下にスクロールして、{rank}位「{name}」が画面のいちばん上に来るように撮り直してください。',
+    'thumb.1': '1枚目',
+    'thumb.2': '2枚目',
     'err.unreadable': '画像の文字を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
     'err.noPoints': 'ポイントの数値を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
     'err.noName': 'プレイヤー名を読み取れませんでした。縮小・圧縮されていない元のスクリーンショットをアップロードしてください。',
@@ -582,7 +618,12 @@ const I18N = {
     'err.vsAlliance': 'Please upload a screenshot with “My Union” checked.',
     'err.donWeekly': 'Please upload a screenshot with the “Weekly Donation” tab selected.',
     'err.donTab': 'Please upload the “Donation” ranking screenshot.',
-    'err.top7': 'Please upload a screenshot that shows every player from #1 to #7.',
+    'err.top7': 'Please upload a screenshot that shows every player from #1 to #7. Take it right after opening the ranking, without scrolling.',
+    'more.need': '📸 Not every player up to #7 is shown. Scroll down in the game so that #{rank} {name} is at the very top of the list, take one more screenshot and select it.',
+    'err.notCont': 'This doesn’t look like the rest of the first screenshot. Scroll so that #{rank} {name} is at the very top of the list, take the screenshot again and select it.',
+    'err.notEnough': 'It still doesn’t reach #7. Scroll down a little more so that #{rank} {name} is at the very top of the list, then take the screenshot again.',
+    'thumb.1': '1st',
+    'thumb.2': '2nd',
     'err.unreadable': 'Couldn’t read the text in the image. Please upload the original screenshot (not resized or compressed).',
     'err.noPoints': 'Couldn’t read the points. Please upload the original screenshot (not resized or compressed).',
     'err.noName': 'Couldn’t read the player names. Please upload the original screenshot (not resized or compressed).',
@@ -659,7 +700,12 @@ const I18N = {
     'err.vsAlliance': '請上傳已勾選「我的聯盟」的圖片。',
     'err.donWeekly': '請上傳已切換到「每週捐獻」分頁的圖片。',
     'err.donTab': '請上傳「捐獻」的排行圖片。',
-    'err.top7': '請上傳完整顯示第1名到第7名的圖片。',
+    'err.top7': '請上傳完整顯示第1名到第7名的圖片。打開排行後請不要捲動，直接截圖。',
+    'more.need': '📸 未顯示到第7名。請在遊戲中向下捲動，讓第{rank}名「{name}」位於列表最上方，再截一張圖並選擇。',
+    'err.notCont': '這張圖片似乎不是第1張的後續。請捲動讓第{rank}名「{name}」位於列表最上方，重新截圖後再選擇。',
+    'err.notEnough': '仍未顯示到第7名。請再向下捲動一些，讓第{rank}名「{name}」位於列表最上方後重新截圖。',
+    'thumb.1': '第1張',
+    'thumb.2': '第2張',
     'err.unreadable': '無法辨識圖片中的文字。請上傳未縮小、未壓縮的原始截圖。',
     'err.noPoints': '無法辨識分數。請上傳未縮小、未壓縮的原始截圖。',
     'err.noName': '無法辨識玩家名稱。請上傳未縮小、未壓縮的原始截圖。',
@@ -736,7 +782,12 @@ const I18N = {
     'err.vsAlliance': 'Sila muat naik imej dengan “Pakatan saya” ditanda.',
     'err.donWeekly': 'Sila muat naik imej dengan tab “Derma Mingguan” dipilih.',
     'err.donTab': 'Sila muat naik imej kedudukan “Derma”.',
-    'err.top7': 'Sila muat naik imej yang menunjukkan semua pemain dari #1 hingga #7.',
+    'err.top7': 'Sila muat naik imej yang menunjukkan semua pemain dari #1 hingga #7. Ambil tangkapan skrin sebaik sahaja membuka kedudukan, tanpa menatal.',
+    'more.need': '📸 Tidak semua pemain sehingga #7 dipaparkan. Tatal ke bawah dalam permainan supaya #{rank} {name} berada di bahagian paling atas senarai, ambil satu lagi tangkapan skrin dan pilihnya.',
+    'err.notCont': 'Imej ini nampaknya bukan sambungan tangkapan skrin pertama. Tatal supaya #{rank} {name} berada di bahagian paling atas senarai, ambil semula tangkapan skrin dan pilihnya.',
+    'err.notEnough': 'Masih belum sampai #7. Tatal sedikit lagi ke bawah supaya #{rank} {name} berada di bahagian paling atas senarai, kemudian ambil semula tangkapan skrin.',
+    'thumb.1': 'Pertama',
+    'thumb.2': 'Kedua',
     'err.unreadable': 'Teks dalam imej tidak dapat dibaca. Sila muat naik tangkapan skrin asal (tidak dikecilkan atau dimampatkan).',
     'err.noPoints': 'Mata tidak dapat dibaca. Sila muat naik tangkapan skrin asal (tidak dikecilkan atau dimampatkan).',
     'err.noName': 'Nama pemain tidak dapat dibaca. Sila muat naik tangkapan skrin asal (tidak dikecilkan atau dimampatkan).',
@@ -770,6 +821,7 @@ const HELP_HTML = {
       <nav class="toc" aria-label="Help contents">
         <a href="#h-vs"><span class="ti">⚔️</span>VS ranking screenshot</a>
         <a href="#h-don"><span class="ti">💰</span>Donation ranking screenshot</a>
+        <a href="#h-short"><span class="ti">📱</span>If your screen is too short to show #7</a>
         <a href="#h-check"><span class="ti">✏️</span>Checking and fixing results</a>
         <a href="#h-date"><span class="ti">📅</span>About the period</a>
         <a href="#h-sub"><span class="ti">👥</span>Sub-account settings</a>
@@ -807,6 +859,24 @@ const HELP_HTML = {
       </div>
       <div class="mocks one"><figure class="mock bad" data-mock="scrolled"><figcaption>❌ Scrolled down, #1 is not visible</figcaption></figure></div>
       <div class="tip">💡 <b>Your own rank bar</b> at the very bottom (e.g. “11 &nbsp;your name”) is ignored automatically, so it’s fine if it’s in the screenshot.</div>
+    </section>
+
+    <section class="card" id="h-short">
+      <h3>📱 If your screen is too short to show #7</h3>
+      <p>On a phone with a short screen, #1 to #7 may not fit in one screenshot. In that case you can <b>use two screenshots</b>.</p>
+      <div class="mocks">
+        <figure class="mock good" data-mock="short-1"><figcaption>① Take it without scrolling</figcaption></figure>
+        <figure class="mock good" data-mock="short-2"><figcaption>③ Put “Delta” at the very top and take it</figcaption></figure>
+      </div>
+      <ol class="points">
+        <li><b>1st screenshot</b>: open the ranking and take it right away, <b>without scrolling</b>, then select it.</li>
+        <li>If #7 is not shown, you will see a message like this:
+          <div class="alert warn" style="margin:8px 0 0">📸 Not every player up to #7 is shown. Scroll down in the game so that #4 Delta is at the very top of the list, take one more screenshot and select it.<div class="snapmock" style="margin-top:8px"><span class="nm">Delta</span><span class="pt">57,970</span></div></div>
+        </li>
+        <li><b>2nd screenshot</b>: scroll down in the game so that the player named in the message is <b>at the very top of the list</b>, take the screenshot and select it with “Choose image” again.</li>
+      </ol>
+      <p>Once the two are joined, the #1–#7 results are shown as usual. Both screenshots are shown side by side, and you can tap either one to enlarge it.</p>
+      <div class="tip">💡 It doesn’t need to be exact, as long as that player is on screen. To start over, select a 1st screenshot (taken without scrolling) again.</div>
     </section>
 
     <section class="card" id="h-check">
@@ -868,7 +938,9 @@ WED: Tom.J(T.Jerry) 74.7M
         <div><b>…with “My Union” checked.</b><span>→ Check “My Union” at the top right and take the screenshot again.</span></div>
         <div><b>…with the “Weekly Donation” tab selected.</b><span>→ Switch the top tab to “Weekly Donation” and take the screenshot again.</span></div>
         <div><b>Please upload the “Donation” ranking screenshot.</b><span>→ Switch the bottom-right tab to “Donation” and take the screenshot again.</span></div>
-        <div><b>…shows every player from #1 to #7.</b><span>→ Scroll to the very top so that #1 to #7 are visible, and take the screenshot again.</span></div>
+        <div><b>…shows every player from #1 to #7.</b><span>→ Open the ranking and take the screenshot again right away, without scrolling.</span></div>
+        <div><b>This doesn’t look like the rest of the first screenshot.</b><span>→ Scroll so that the player named in the message is at the very top of the list, and take the 2nd screenshot again.</span></div>
+        <div><b>It still doesn’t reach #7.</b><span>→ Scroll down a little more so that the player named in the message is at the very top, and take the 2nd screenshot again.</span></div>
         <div><b>Couldn’t read the text / points</b><span>→ Use the original screenshot without resizing or compression. Images sent through chat apps are often made smaller.</span></div>
       </div>
     </section>
@@ -903,6 +975,7 @@ WED: Tom.J(T.Jerry) 74.7M
       <nav class="toc" aria-label="說明目錄">
         <a href="#h-vs"><span class="ti">⚔️</span>VS排行的截圖方法</a>
         <a href="#h-don"><span class="ti">💰</span>捐獻排行的截圖方法</a>
+        <a href="#h-short"><span class="ti">📱</span>螢幕太短、無法顯示到第7名時</a>
         <a href="#h-check"><span class="ti">✏️</span>確認・修改結果</a>
         <a href="#h-date"><span class="ti">📅</span>關於期間</a>
         <a href="#h-sub"><span class="ti">👥</span>分身帳號設定</a>
@@ -940,6 +1013,24 @@ WED: Tom.J(T.Jerry) 74.7M
       </div>
       <div class="mocks one"><figure class="mock bad" data-mock="scrolled"><figcaption>❌ 往下捲動後看不到第1名</figcaption></figure></div>
       <div class="tip">💡 畫面最下方的 <b>自己的排名欄</b>（例如「11 自己的名稱」）會自動忽略，出現在截圖中也沒關係。</div>
+    </section>
+
+    <section class="card" id="h-short">
+      <h3>📱 螢幕太短、無法顯示到第7名時</h3>
+      <p>手機螢幕較短時，一張截圖可能放不下第1〜7名。這時可以<b>分成兩張</b>讀取。</p>
+      <div class="mocks">
+        <figure class="mock good" data-mock="short-1"><figcaption>① 不要捲動，直接截圖</figcaption></figure>
+        <figure class="mock good" data-mock="short-2"><figcaption>③ 讓「Delta」位於最上方後截圖</figcaption></figure>
+      </div>
+      <ol class="points">
+        <li><b>第1張</b>：打開排行後<b>不要捲動</b>，直接截圖並選擇。</li>
+        <li>如果沒有顯示到第7名，會出現如下提示：
+          <div class="alert warn" style="margin:8px 0 0">📸 未顯示到第7名。請在遊戲中向下捲動，讓第4名「Delta」位於列表最上方，再截一張圖並選擇。<div class="snapmock" style="margin-top:8px"><span class="nm">Delta</span><span class="pt">57,970</span></div></div>
+        </li>
+        <li><b>第2張</b>：在遊戲中向下捲動，讓提示中的玩家位於<b>列表最上方</b>後截圖，再從「選擇圖片」選擇。</li>
+      </ol>
+      <p>兩張接起來後，會和平常一樣顯示第1〜7名的結果。兩張圖片會並排顯示，各自點擊即可放大。</p>
+      <div class="tip">💡 只要提示中的玩家有出現在畫面上，位置稍有偏差也沒關係。想重新開始時，請再選擇一次第1張（未捲動的畫面）。</div>
     </section>
 
     <section class="card" id="h-check">
@@ -1001,7 +1092,9 @@ WED: Tom.J(T.Jerry) 74.7M
         <div><b>請上傳已勾選「我的聯盟」的圖片。</b><span>→ 勾選右上角的「我的聯盟」後重新截圖。</span></div>
         <div><b>請上傳已切換到「每週捐獻」分頁的圖片。</b><span>→ 將上方分頁切換為「每週捐獻」後重新截圖。</span></div>
         <div><b>請上傳「捐獻」的排行圖片。</b><span>→ 將右下角分頁切換為「捐獻」後重新截圖。</span></div>
-        <div><b>請上傳完整顯示第1名到第7名的圖片。</b><span>→ 捲動到最上方，讓第1〜7名都顯示後重新截圖。</span></div>
+        <div><b>請上傳完整顯示第1名到第7名的圖片。</b><span>→ 打開排行後不要捲動，直接重新截圖。</span></div>
+        <div><b>這張圖片似乎不是第1張的後續。</b><span>→ 捲動讓提示中的玩家位於列表最上方，重新截第2張圖。</span></div>
+        <div><b>仍未顯示到第7名。</b><span>→ 再向下捲動一些，讓提示中的玩家位於最上方後，重新截第2張圖。</span></div>
         <div><b>無法辨識文字／無法辨識分數</b><span>→ 請使用未縮小、未壓縮的原始截圖。透過聊天軟體傳送的圖片常常會被縮小。</span></div>
       </div>
     </section>
@@ -1036,6 +1129,7 @@ WED: Tom.J(T.Jerry) 74.7M
       <nav class="toc" aria-label="Kandungan panduan">
         <a href="#h-vs"><span class="ti">⚔️</span>Tangkapan skrin kedudukan VS</a>
         <a href="#h-don"><span class="ti">💰</span>Tangkapan skrin kedudukan Derma</a>
+        <a href="#h-short"><span class="ti">📱</span>Jika skrin terlalu pendek untuk #7</a>
         <a href="#h-check"><span class="ti">✏️</span>Menyemak dan membetulkan keputusan</a>
         <a href="#h-date"><span class="ti">📅</span>Tentang tempoh</a>
         <a href="#h-sub"><span class="ti">👥</span>Tetapan akaun sampingan</a>
@@ -1073,6 +1167,24 @@ WED: Tom.J(T.Jerry) 74.7M
       </div>
       <div class="mocks one"><figure class="mock bad" data-mock="scrolled"><figcaption>❌ Ditatal ke bawah, #1 tidak kelihatan</figcaption></figure></div>
       <div class="tip">💡 <b>Bar kedudukan anda sendiri</b> di bahagian paling bawah (contohnya “11 &nbsp;nama anda”) diabaikan secara automatik, jadi tidak mengapa jika ia ada dalam tangkapan skrin.</div>
+    </section>
+
+    <section class="card" id="h-short">
+      <h3>📱 Jika skrin terlalu pendek untuk #7</h3>
+      <p>Pada telefon berskrin pendek, #1 hingga #7 mungkin tidak muat dalam satu tangkapan skrin. Dalam keadaan ini, anda boleh <b>menggunakan dua tangkapan skrin</b>.</p>
+      <div class="mocks">
+        <figure class="mock good" data-mock="short-1"><figcaption>① Ambil tanpa menatal</figcaption></figure>
+        <figure class="mock good" data-mock="short-2"><figcaption>③ Letakkan “Delta” di paling atas dan ambil</figcaption></figure>
+      </div>
+      <ol class="points">
+        <li><b>Tangkapan skrin pertama</b>: buka kedudukan dan ambil serta-merta <b>tanpa menatal</b>, kemudian pilihnya.</li>
+        <li>Jika #7 tidak dipaparkan, mesej seperti ini akan muncul:
+          <div class="alert warn" style="margin:8px 0 0">📸 Tidak semua pemain sehingga #7 dipaparkan. Tatal ke bawah dalam permainan supaya #4 Delta berada di bahagian paling atas senarai, ambil satu lagi tangkapan skrin dan pilihnya.<div class="snapmock" style="margin-top:8px"><span class="nm">Delta</span><span class="pt">57,970</span></div></div>
+        </li>
+        <li><b>Tangkapan skrin kedua</b>: tatal ke bawah dalam permainan supaya pemain yang disebut dalam mesej berada <b>di bahagian paling atas senarai</b>, ambil tangkapan skrin dan pilihnya sekali lagi melalui “Pilih imej”.</li>
+      </ol>
+      <p>Selepas kedua-duanya disambungkan, keputusan #1–#7 dipaparkan seperti biasa. Kedua-dua imej dipaparkan bersebelahan, dan anda boleh ketik mana-mana satu untuk membesarkannya.</p>
+      <div class="tip">💡 Tidak perlu tepat, asalkan pemain itu kelihatan pada skrin. Untuk bermula semula, pilih semula tangkapan skrin pertama (tanpa menatal).</div>
     </section>
 
     <section class="card" id="h-check">
@@ -1134,7 +1246,9 @@ WED: Tom.J(T.Jerry) 74.7M
         <div><b>…“Pakatan saya” ditanda.</b><span>→ Tandakan “Pakatan saya” di bahagian atas kanan dan ambil tangkapan skrin semula.</span></div>
         <div><b>…tab “Derma Mingguan” dipilih.</b><span>→ Tukar tab atas kepada “Derma Mingguan” dan ambil tangkapan skrin semula.</span></div>
         <div><b>Sila muat naik imej kedudukan “Derma”.</b><span>→ Tukar tab bawah kanan kepada “Derma” dan ambil tangkapan skrin semula.</span></div>
-        <div><b>…semua pemain dari #1 hingga #7.</b><span>→ Tatal ke bahagian paling atas supaya #1 hingga #7 kelihatan, dan ambil tangkapan skrin semula.</span></div>
+        <div><b>…semua pemain dari #1 hingga #7.</b><span>→ Buka kedudukan dan ambil semula tangkapan skrin serta-merta, tanpa menatal.</span></div>
+        <div><b>Imej ini nampaknya bukan sambungan tangkapan skrin pertama.</b><span>→ Tatal supaya pemain yang disebut dalam mesej berada di bahagian paling atas senarai, dan ambil semula tangkapan skrin kedua.</span></div>
+        <div><b>Masih belum sampai #7.</b><span>→ Tatal sedikit lagi ke bawah supaya pemain yang disebut berada di paling atas, dan ambil semula tangkapan skrin kedua.</span></div>
         <div><b>Teks / mata tidak dapat dibaca</b><span>→ Gunakan tangkapan skrin asal tanpa dikecilkan atau dimampatkan. Imej yang dihantar melalui aplikasi sembang selalunya dikecilkan.</span></div>
       </div>
     </section>
@@ -1184,7 +1298,9 @@ const DEFAULT_PAIRS = [
 const LS_PAIRS = 'xclash-ranker.subAccounts.v1';
 const LS_FIXES = 'xclash-ranker.nameFixes.v1';
 const LS_SEEN = 'xclash-ranker.seenDefaults.v1'; // 取り込み済みの初期値（削除したものを復活させないため）
-class UserError extends Error {}
+class UserError extends Error {
+  constructor(message, extra) { super(message); this.extra = extra; } // extra: 案内に使う { vars, snap }
+}
 
 /* =========================================================
    状態
@@ -1439,7 +1555,7 @@ function renderRanks() {
     const nm = el.querySelector('.nm'), pt = el.querySelector('.pt');
     // 切り出し画像をタップすると①と同じ全画面表示（もう一度タップで閉じる）
     const snap = el.querySelector('.snap');
-    if (snap) snap.addEventListener('click', () => setZoom(true));
+    if (snap) snap.addEventListener('click', () => setZoom(true, $(r.src === 2 ? 'thumb2' : 'thumb')));
     nm.value = r.name; pt.value = fmtComma(r.points);
     nm.addEventListener('input', () => { r.name = nm.value; r.low = false; el.classList.remove('low'); renderRankOut(el, r); renderOutput(); });
     nm.addEventListener('change', () => saveFix(r.ocrName, nm.value));
@@ -1514,13 +1630,19 @@ function toast(msg, bad = false) {
 }
 // 表示中のメッセージはキーで保持し、言語切り替え時に描き直す
 let alertState = null, progressKey = null;
-function showAlert(kind, key, vars) { alertState = { kind, key, vars }; renderAlert(); }
+function showAlert(kind, key, vars, snap) { alertState = { kind, key, vars, snap }; renderAlert(); }
 function hideAlert() { alertState = null; renderAlert(); }
 function renderAlert() {
   const a = $('alert');
   if (!alertState) { a.className = 'alert'; a.textContent = ''; return; }
   a.className = 'alert ' + alertState.kind;
   a.textContent = t(alertState.key, alertState.vars);
+  // 2枚目の案内では、目印にする人の行をゲーム画面の見た目のまま表示する
+  if (alertState.snap) {
+    const img = document.createElement('img');
+    img.className = 'alertsnap'; img.src = alertState.snap; img.alt = '';
+    a.appendChild(img);
+  }
 }
 function setProgress(p, key) {
   $('progress').style.display = 'block';
@@ -1790,7 +1912,8 @@ class Analyzer {
     return { cls, s };
   }
 
-  async run(engine, progress) {
+  // mode: 'first' = 1位から写っている必要がある / 'auto' = 1位から写っていれば1枚目、そうでなければ続きの画像として読む
+  async run(engine, progress, mode = 'first') {
     const { W, H, u } = this;
     if (H / W < 1.4) throw new UserError('notRanking');
 
@@ -1904,8 +2027,9 @@ class Analyzer {
       const last = lines[lines.length - 1];
       if (last.cls === 'blue') selfLine = lines.pop();
     }
-    if (!lines.length || lines[0].cls !== 'gold') throw new UserError('top7');
-    if (lines.length < 7) throw new UserError('top7');
+    if (!lines.length) throw new UserError('top7');
+    const startsAtTop = lines[0].cls === 'gold';
+    if (mode === 'first' && !startsAtTop) throw new UserError('top7');
 
     // 数字をOCR
     const readDigits = async (l) => {
@@ -1940,24 +2064,29 @@ class Analyzer {
       }
       rows.push(p);
     }
-    if (rows.length < 7) throw new UserError('top7');
-    const top7 = rows.slice(0, 7);
-    const diffs = [];
-    for (let i = 1; i < 7; i++) diffs.push(top7[i].yc - top7[i - 1].yc);
-    const pitch = diffs.slice().sort((a, b) => a - b)[3];
-    if (diffs.some((d) => d > pitch * 1.5)) throw new UserError('noPoints');
+    // 1枚目は1〜7位（画面が短く7位まで写っていなければ写っている分だけ）、続きの画像は写っている行すべて
+    const top7 = startsAtTop ? rows.slice(0, 7) : rows.slice(0, 8);
+    if (startsAtTop ? top7.length < 2 : !top7.length) throw new UserError('top7');
+    if (top7.length >= 3) {
+      const diffs = [];
+      for (let i = 1; i < top7.length; i++) diffs.push(top7[i].yc - top7[i - 1].yc);
+      const pitch = diffs.slice().sort((a, b) => a - b)[Math.floor(diffs.length / 2)];
+      if (diffs.some((d) => d > pitch * 1.5)) throw new UserError('noPoints');
+    }
     if (top7.some((r) => r.val == null)) throw new UserError('noPoints');
-    if (top7[1].cls === 'gold' || top7[2].cls === 'gold') throw new UserError('unreadable');
-    // 4〜7位に「自分の枠」が混ざっている＝7位が自分の枠に隠れている
-    for (let i = 3; i < 7; i++) {
-      if (top7[i].cls === 'blue' && !(selfLine && selfLine.val === top7[i].val)) throw new UserError('top7');
+    if (startsAtTop) {
+      if (top7.slice(1, 3).some((r) => r.cls === 'gold')) throw new UserError('unreadable');
+      // 4〜7位に「自分の枠」が混ざっている＝その順位が自分の枠に隠れている
+      for (let i = 3; i < top7.length; i++) {
+        if (top7[i].cls === 'blue' && !(selfLine && selfLine.val === top7[i].val)) throw new UserError('top7');
+      }
     }
     this.debug.points = top7.map((r) => r.raw);
 
     /* ---- 4. 名前の読み取り ---- */
     progress(66, 'p.names');
     const out = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < top7.length; i++) {
       const r = top7[i];
       const nx0 = (type === 'vs' ? 0.333 : 0.374) * W;
       const nx1 = Math.min(r.x0 - 14 * u, 0.86 * W);
@@ -1988,11 +2117,16 @@ class Analyzer {
         r.nameBox = { x0: lx0, y0, x1: line.x1, y1 };
       }
       out.push({ name, ocrName: rawName, dictHit: !!dictName(rawName), nameConf: conf, points: r.val, ptConf: r.conf, wellFormed: r.wellFormed, box: r });
-      progress(66 + (i + 1) / 7 * 32);
+      progress(66 + (i + 1) / top7.length * 32);
     }
-    if (out.some((o) => !o.name)) throw new UserError('noName');
+    // 7位まで写っていない画像では、画面の端で名前が切れている行は使わない
+    if (out.length < 7 || !startsAtTop) {
+      while (out.length && !out[out.length - 1].name) out.pop();
+      if (!startsAtTop) while (out.length && !out[0].name) out.shift();
+    }
+    if (!out.length || out.some((o) => !o.name)) throw new UserError('noName');
     this.debug.names = out.map((o) => o.name);
-    return { type, rows: out };
+    return { type, rows: out, startsAtTop, complete: startsAtTop && out.length >= 7 };
   }
 }
 
@@ -2041,8 +2175,9 @@ function rowSnap(an, r) {
 /* =========================================================
    検出結果のサムネイル
    ========================================================= */
-function drawThumb(an, rows) {
-  const tc = $('thumbCanvas');
+// slot: 1 = 1枚目, 2 = 2枚目（画面が短い人向け）。rows の各要素は { box, day }（day = 曜日の番号）
+function drawThumb(an, rows, slot = 1) {
+  const tc = $(slot === 2 ? 'thumbCanvas2' : 'thumbCanvas');
   const maxH = 1800;
   const f = Math.min(1, maxH / an.H);
   tc.width = Math.round(an.W * f); tc.height = Math.round(an.H * f);
@@ -2050,7 +2185,7 @@ function drawThumb(an, rows) {
   g.drawImage(an.canvas, 0, 0, tc.width, tc.height);
   if (rows) {
     const k = tc.height / 720; g.lineWidth = 2 * k;
-    rows.forEach((o, i) => {
+    rows.forEach((o) => {
       const r = o.box;
       g.strokeStyle = '#34d399';
       g.strokeRect(r.x0 * f - 3, r.y0 * f - 3, (r.x1 - r.x0) * f + 6, (r.y1 - r.y0) * f + 6);
@@ -2060,16 +2195,47 @@ function drawThumb(an, rows) {
         g.strokeRect(b.x0 * f - 3, b.y0 * f - 3, (b.x1 - b.x0) * f + 6, (b.y1 - b.y0) * f + 6);
       }
       g.fillStyle = '#ff3d71'; g.font = `bold ${Math.round(14 * k)}px sans-serif`;
-      g.fillText(DAYS[i], 4 * k, r.yc * f + 5 * k);
+      if (o.day != null) g.fillText(DAYS[o.day], 4 * k, r.yc * f + 5 * k);
     });
   }
-  $('thumb').style.display = 'block';
+  $(slot === 2 ? 'thumb2' : 'thumb').style.display = 'block';
+  $('thumbs').classList.toggle('two', $('thumb2').style.display === 'block');
+}
+function hideThumb(slot) {
+  $(slot === 2 ? 'thumb2' : 'thumb').style.display = 'none';
+  $('thumbs').classList.toggle('two', $('thumb').style.display === 'block' && $('thumb2').style.display === 'block');
 }
 
 /* =========================================================
    メイン処理
    ========================================================= */
 let busy = false;
+// 画面が短く1枚目に7位まで写っていなかったときの、1枚目の読み取り結果（2枚目を待っている間だけ）
+let pending = null;
+function guideVars(p) {
+  const last = p.rows[p.rows.length - 1];
+  return { vars: { rank: p.rows.length, name: last.name }, snap: rowSnap(p.an, last.box) };
+}
+function nameClose(a, b) {
+  const ka = fuzzyKey(a), kb = fuzzyKey(b);
+  if (!ka || !kb) return false;
+  return levenshtein(ka, kb) <= Math.max(1, Math.floor(Math.max([...ka].length, [...kb].length) / 4));
+}
+// 1枚目の続きとして2枚目をつなげる（重なっている人のポイントが一致する位置を探す）
+function joinRows(first, second) {
+  const n = first.length;
+  const dup = (v) => first.filter((r) => r.points === v).length > 1 || second.filter((r) => r.points === v).length > 1;
+  const same = (a, b) => a.points === b.points && (!dup(a.points) || nameClose(a.name, b.name));
+  for (let k = n - 1; k >= 0; k--) {
+    for (let j = 0; j < second.length; j++) {
+      if (!same(first[k], second[j])) continue;
+      let ok = true;
+      for (let d = 1; k + d < n && j + d < second.length; d++) if (!same(first[k + d], second[j + d])) { ok = false; break; }
+      if (ok) return first.concat(second.slice(j + (n - k)));
+    }
+  }
+  return null;
+}
 async function handleFile(file) {
   if (!file || busy) return;
   busy = true;
@@ -2077,7 +2243,10 @@ async function handleFile(file) {
   $('previewCard').classList.add('hidden');
   $('outputCard').classList.add('hidden');
   setZoom(false);
-  $('thumb').style.display = 'none';
+  // 2枚目を待っているときは、1枚目を残したまま2枚目の枠に表示する
+  const slot = pending ? 2 : 1;
+  if (!pending) hideThumb(1);
+  hideThumb(2);
   $('uploadLabel').style.pointerEvents = 'none';
   let url = null;
   let poll = null;
@@ -2086,21 +2255,51 @@ async function handleFile(file) {
     const loaded = await loadImage(file);
     url = loaded.url;
     const an = new Analyzer(loaded.img);
-    drawThumb(an, null);
+    drawThumb(an, null, slot);
     setProgress(6, 'p.engine');
     poll = setInterval(() => setProgress(6 + engineProgress * 20), 250);
     let engine;
     try { engine = await getEngine(); } catch (e) { throw e instanceof UserError ? e : new UserError('engine'); }
     clearInterval(poll); poll = null;
     window.__debug = an.debug;
-    const result = await an.run(engine, setProgress);
-    drawThumb(an, result.rows);
+    const result = await an.run(engine, setProgress, pending ? 'auto' : 'first');
+    const tag = (rows) => rows.map((o) => ({ ...o, an }));
+
+    let final;
+    if (result.startsAtTop) {
+      // 1位から写っている画像＝1枚目（2枚目を待っていた場合も、新しい1枚目として最初からやり直す）
+      pending = null;
+      if (slot === 2) { hideThumb(2); drawThumb(an, null, 1); }
+      if (!result.complete) {
+        pending = { an, type: result.type, rows: result.rows };
+        drawThumb(an, result.rows.map((o, i) => ({ box: o.box, day: i })), 1);
+        hideProgress();
+        state.type = null; state.rows = [];
+        const g = guideVars(pending);
+        showAlert('warn', 'more.need', g.vars, g.snap);
+        return;
+      }
+      final = tag(result.rows).slice(0, 7);
+      drawThumb(an, final.map((o, i) => ({ box: o.box, day: i })), 1);
+    } else {
+      // 1枚目の続き
+      const g = guideVars(pending);
+      if (result.type !== pending.type) throw new UserError('notCont', g);
+      const joined = joinRows(pending.rows.map((o) => ({ ...o, an: pending.an })), tag(result.rows));
+      if (!joined) throw new UserError('notCont', g);
+      if (joined.length < 7) throw new UserError('notEnough', g);
+      final = joined.slice(0, 7);
+      const p = pending;
+      pending = null;
+      drawThumb(p.an, final.map((o, i) => ({ box: o.box, day: i })).filter((o, i) => final[i].an === p.an), 1);
+      drawThumb(an, final.map((o, i) => ({ box: o.box, day: i })).filter((o, i) => final[i].an === an), 2);
+    }
 
     state.type = result.type;
-    state.rows = result.rows.map((o, i, arr) => {
+    state.rows = final.map((o, i, arr) => {
       const prev = i > 0 ? arr[i - 1].points : null;
       const low = (!state.fixes[o.ocrName] && !o.dictHit && o.nameConf < 70) || o.ptConf < 70 || !o.wellFormed || (prev != null && o.points > prev);
-      return { name: o.name, ocrName: o.ocrName, points: o.points, low, snap: rowSnap(an, o.box) };
+      return { name: o.name, ocrName: o.ocrName, points: o.points, low, snap: rowSnap(o.an, o.box), src: !result.startsAtTop && o.an === an ? 2 : 1 };
     });
     const badge = $('typeBadge');
     badge.className = 'badge ' + result.type;
@@ -2120,7 +2319,10 @@ async function handleFile(file) {
     if (poll) clearInterval(poll);
     hideProgress();
     state.type = null; state.rows = [];
-    showAlert('err', 'err.' + (e instanceof UserError ? e.message : 'unreadable'));
+    // 2枚目を待っている間のエラーは、1枚目を残したまま選び直してもらう
+    if (pending) hideThumb(2);
+    const ue = e instanceof UserError ? e : null;
+    showAlert('err', 'err.' + (ue ? ue.message : 'unreadable'), ue && ue.extra && ue.extra.vars, ue && ue.extra && ue.extra.snap);
   } finally {
     if (url) URL.revokeObjectURL(url);
     $('uploadLabel').style.pointerEvents = '';
@@ -2132,8 +2334,9 @@ async function handleFile(file) {
 /* =========================================================
    初期化
    ========================================================= */
-function setZoom(on) {
-  $('thumb').classList.toggle('zoom', on);
+// el: 拡大する画像の枠（1枚目 or 2枚目）。閉じるときは両方とも閉じる
+function setZoom(on, el = $('thumb')) {
+  for (const th of [$('thumb'), $('thumb2')]) th.classList.toggle('zoom', on && th === el);
   document.body.classList.toggle('noscroll', on);
 }
 /* =========================================================
@@ -2152,9 +2355,11 @@ function mockSVG(o) {
     : ['67,870', '60,500', '59,400', '57,970', '52,470', '45,430', '44,550', '41,200', '39,880', '38,150'];
   const AV = ['#e07a5f', '#3d405b', '#81b29a', '#f2cc8f', '#6d597a', '#457b9d', '#e63946', '#2a9d8f', '#bc6c25', '#588157'];
   const bgRow = (rank) => rank === 1 ? '#ffd65e' : rank === 2 ? '#8fcdf5' : rank === 3 ? '#d9a483' : '#dcedf9';
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 480" font-family="-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif">`;
-  s += `<defs><clipPath id="cl-${o.id}"><rect x="0" y="90" width="240" height="346"/></clipPath></defs>`;
-  s += `<rect width="240" height="480" rx="22" fill="#1f6496"/>`;
+  // short: 画面が短いスマホ（リストが4行ぶん短い）
+  const H = o.short ? 380 : 480, dy = H - 480;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 ${H}" font-family="-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif">`;
+  s += `<defs><clipPath id="cl-${o.id}"><rect x="0" y="90" width="240" height="${346 + dy}"/></clipPath></defs>`;
+  s += `<rect width="240" height="${H}" rx="22" fill="#1f6496"/>`;
   s += `<text x="${vs ? 92 : 120}" y="31" fill="#e8f4ff" font-size="${fitSize(t(vs ? 'm.ptTitle' : 'm.donTitle'), vs ? 96 : 200, vs ? 14 : 15)}" font-weight="800" text-anchor="middle">${esc(t(vs ? 'm.ptTitle' : 'm.donTitle'))}</text>`;
   if (vs) {
     s += `<text x="206" y="31" fill="#fff" font-size="${fitSize(t('m.myAlliance'), 58, 8.5)}" font-weight="800" text-anchor="end">${esc(t('m.myAlliance'))}</text>`;
@@ -2168,14 +2373,14 @@ function mockSVG(o) {
   s += `<rect x="${tr[0]}" y="46" width="${tr[1] - tr[0]}" height="24" rx="6" fill="${weekly ? '#2e98e8' : '#5a7d9c'}"/>`;
   s += `<text x="${(tl[0] + tl[1]) / 2}" y="62" fill="#fff" font-size="${fitSize(tabTxt[0], tl[1] - tl[0] - 8, 10)}" font-weight="800" text-anchor="middle" opacity="${weekly ? .75 : 1}">${esc(tabTxt[0])}</text>`;
   s += `<text x="${(tr[0] + tr[1]) / 2}" y="62" fill="#fff" font-size="${fitSize(tabTxt[1], tr[1] - tr[0] - 8, 10)}" font-weight="800" text-anchor="middle" opacity="${weekly ? 1 : .75}">${esc(tabTxt[1])}</text>`;
-  s += `<rect x="0" y="90" width="240" height="346" fill="${vs ? '#eef3f8' : '#2b6087'}"/>`;
+  s += `<rect x="0" y="90" width="240" height="${346 + dy}" fill="${vs ? '#eef3f8' : '#2b6087'}"/>`;
   s += `<rect x="4" y="74" width="232" height="15" rx="4" fill="#2f7fd6"/>`;
   s += `<text x="20" y="85" fill="#fff" font-size="8" font-weight="700">${esc(t('m.rank'))}</text><text x="110" y="85" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">${esc(t(vs ? 'm.player' : 'm.name'))}</text><text x="222" y="85" fill="#fff" font-size="${fitSize(t(vs ? 'm.pt' : 'm.weeklyCol'), 56, 8)}" font-weight="700" text-anchor="end">${esc(t(vs ? 'm.pt' : 'm.weeklyCol'))}</text>`;
-  const start = o.startRank || 1, offset = o.startRank ? -16 : 0;
+  const start = o.startRank || 1, offset = o.offset ?? (o.startRank ? -16 : 0);
   s += `<g clip-path="url(#cl-${o.id})">`;
   for (let k = 0; k < 9; k++) {
     const rank = start + k, y = 94 + offset + k * 42;
-    if (y > 436) break;
+    if (y > 436 + dy) break;
     s += `<rect x="6" y="${y}" width="228" height="38" rx="7" fill="${bgRow(rank)}"/>`;
     if (rank <= 3) s += `<circle cx="22" cy="${y + 19}" r="9" fill="${['#e8a21d', '#5aa6dc', '#b86a3d'][rank - 1]}"/><text x="22" y="${y + 23}" fill="#fff" font-size="11" font-weight="900" text-anchor="middle">${rank}</text>`;
     else s += `<text x="22" y="${y + 24}" fill="#2a5d93" font-size="14" font-weight="900" text-anchor="middle">${rank}</text>`;
@@ -2188,7 +2393,7 @@ function mockSVG(o) {
   }
   s += `</g>`;
   // 自分の順位枠（固定表示）
-  const sy = 396;
+  const sy = 396 + dy;
   s += `<rect x="3" y="${sy}" width="234" height="38" rx="7" fill="#97cfee" stroke="#3c8fd8" stroke-width="2"/>`;
   s += `<text x="22" y="${sy + 24}" fill="#1d5fa8" font-size="14" font-weight="900" text-anchor="middle">${vs ? 13 : 11}</text>`;
   s += `<rect x="38" y="${sy + 5}" width="28" height="28" rx="5" fill="#c0612b" stroke="#fff" stroke-width="1.5"/>`;
@@ -2196,20 +2401,21 @@ function mockSVG(o) {
   if (!vs) s += `<rect x="70" y="${sy + 12}" width="15" height="13" rx="3" fill="#f5b93a"/><text x="77.5" y="${sy + 22}" fill="#7a3d00" font-size="7.5" font-weight="900" text-anchor="middle">R5</text>`;
   s += `<text x="228" y="${sy + 23}" fill="#1f3f66" font-size="10" font-weight="800" text-anchor="end">${vs ? '37,354,267' : '33,330'}</text>`;
   // 下部
-  s += `<rect x="0" y="438" width="240" height="42" fill="#18557f"/><path d="M0 438 h240 v20 a22 22 0 0 1 -22 22 h-196 a22 22 0 0 1 -22 -22z" fill="#18557f"/>`;
-  s += `<path d="M14 452 l10 -7 v4 h12 v6 h-12 v4z" fill="#8fd0ff"/>`;
+  s += `<rect x="0" y="${438 + dy}" width="240" height="42" fill="#18557f"/><path d="M0 ${438 + dy} h240 v20 a22 22 0 0 1 -22 22 h-196 a22 22 0 0 1 -22 -22z" fill="#18557f"/>`;
+  s += `<path d="M14 ${452 + dy} l10 -7 v4 h12 v6 h-12 v4z" fill="#8fd0ff"/>`;
   if (!vs) {
     const sel = o.nav || 2;
     [t('m.power'), t('m.kills'), t('m.donate')].forEach((label, i) => {
       const cx = 140 + i * 36, on = i === sel;
-      s += `<rect x="${cx - 11}" y="442" width="22" height="22" rx="4" transform="rotate(45 ${cx} 453)" fill="${on ? '#d4eef9' : '#1f6a99'}" stroke="${on ? '#fff' : '#2c86bf'}"/>`;
-      s += `<text x="${cx}" y="476" fill="#fff" font-size="${fitSize(label, 34, 7.5)}" font-weight="800" text-anchor="middle">${esc(label)}</text>`;
+      s += `<rect x="${cx - 11}" y="${442 + dy}" width="22" height="22" rx="4" transform="rotate(45 ${cx} ${453 + dy})" fill="${on ? '#d4eef9' : '#1f6a99'}" stroke="${on ? '#fff' : '#2c86bf'}"/>`;
+      s += `<text x="${cx}" y="${476 + dy}" fill="#fff" font-size="${fitSize(label, 34, 7.5)}" font-weight="800" text-anchor="middle">${esc(label)}</text>`;
     });
   }
   // 注釈
   for (const a of o.marks || []) {
     const col = a.bad ? '#ff3d71' : '#ff3d71';
     s += `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="7" fill="none" stroke="${col}" stroke-width="3"${a.dash ? ' stroke-dasharray="6 4"' : ''}/>`;
+    if (a.n == null && !a.bad) continue;
     const bx = Math.min(229, a.x + a.w - 2), by = Math.max(11, a.y + 2);
     s += `<circle cx="${bx}" cy="${by}" r="10" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
     s += `<text x="${bx}" y="${by + 4.5}" fill="#fff" font-size="${a.bad ? 13 : 12}" font-weight="900" text-anchor="middle">${a.bad ? '✕' : a.n}</text>`;
@@ -2224,6 +2430,9 @@ const MOCKS = {
   'don-daily': { type: 'don', tab: 'daily', marks: [{ x: 38, y: 44, w: 82, h: 28, bad: true }] },
   'don-power': { type: 'don', nav: 0, marks: [{ x: 122, y: 438, w: 34, h: 42, bad: true }] },
   'scrolled': { type: 'vs', startRank: 3, marks: [{ x: 3, y: 89, w: 234, h: 36, bad: true }] },
+  // 画面が短い場合：1枚目（スクロールなし、4位まで）と2枚目（4位をいちばん上に）
+  'short-1': { type: 'don', short: true, marks: [{ x: 3, y: 217, w: 234, h: 44, n: 4 }] },
+  'short-2': { type: 'don', short: true, startRank: 4, offset: 0, marks: [{ x: 3, y: 91, w: 234, h: 44, n: 4 }] },
 };
 let helpRenderedLang = null;
 let helpJa = null; // 日本語のヘルプ本文（ページ内HTML）
@@ -2251,7 +2460,7 @@ function closeHelp(fromPop = false) {
   const h = $('help');
   if (h.hidden) return;
   h.hidden = true;
-  if (!$('thumb').classList.contains('zoom')) document.body.classList.remove('noscroll');
+  if (!document.querySelector('.thumb.zoom')) document.body.classList.remove('noscroll');
   if (!fromPop && history.state && history.state.help) { try { history.back(); } catch (e) { /* ignore */ } }
 }
 function initHelp() {
@@ -2307,7 +2516,7 @@ function init() {
   initLang();
   initHelp();
   // 画像タップで全画面表示 ⇔ もう一度タップで元に戻す
-  $('thumb').addEventListener('click', () => setZoom(!$('thumb').classList.contains('zoom')));
+  for (const th of [$('thumb'), $('thumb2')]) th.addEventListener('click', () => setZoom(!th.classList.contains('zoom'), th));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setZoom(false); });
   state.autoMonday = computeAutoMonday();
   state.monday = state.autoMonday;
