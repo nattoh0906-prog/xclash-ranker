@@ -137,6 +137,7 @@ details .inner{padding:0 16px 16px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.bad{background:linear-gradient(135deg,#ff7a8a,#e2445c);color:#fff}
 footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
+footer .credit{margin-top:6px;letter-spacing:.02em}
 /* ---------- 言語切り替え ---------- */
 .langsel{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;z-index:30;display:flex;align-items:center;gap:4px;
   min-height:40px;padding:0 6px 0 12px;border-radius:99px;background:rgba(34,48,92,.92);border:1px solid #3a4f8f;
@@ -290,7 +291,10 @@ footer{text-align:center;color:#6b78a3;font-size:12px;margin-top:24px}
   </details>
 
   <button class="btn btn-ghost btn-block" type="button" data-open-help style="margin-top:16px" data-i18n="guide.btn">📖 使い方ガイドを見る</button>
-  <footer data-i18n="footer">画像はお使いの端末内だけで解析され、外部には送信されません。</footer>
+  <footer>
+    <div data-i18n="footer">画像はお使いの端末内だけで解析され、外部には送信されません。</div>
+    <div class="credit">Created by Nattoh</div>
+  </footer>
 </div>
 <label class="langsel"><span aria-hidden="true">🌐</span><select id="langSel" data-i18n-aria="lang.aria" aria-label="言語"></select></label>
 <button class="helpbtn" id="helpBtn" type="button" aria-haspopup="dialog" data-i18n="help.btn">？ 使い方</button>
