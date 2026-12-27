@@ -1953,10 +1953,13 @@ class Analyzer {
       'Strength', 'Donat', '實力', '捐', 'Kekuatan', 'Derma']);
     this.debug.scores = { vsScore, donScore };
     // タブの位置（OCR結果から。なければ見出しからの相対位置）
-    const tabLine = topLines.find((l) => l.yc > 150 * u && l.yc < 285 * u &&
-      /本日|今週|毎日|毎週|日ラン|週ラン|日寄|週寄|Daily|Weekly|當日|本週|每日|每週|Harian|Mingguan/i.test(l.text));
+    // 見出し（「力」はカタカナの「カ」に読まれることがある）
     const titleLine = topLines.find((l) => l.yc < 180 * u &&
-      (/(Pt|実力).*(ラン|ング)/.test(l.text) || /Point|Strength|積分|實力|Kedudukan/i.test(l.text)));
+      (/(Pt|実[力カ]).*(ラン|ング)/.test(l.text) || /Point|Strength|積分|實力|Kedudukan/i.test(l.text)));
+    // タブは見出しより下。上に余白のない画面（Androidなど）では画像の上の方にあるので、見出しの位置を基準にする
+    const tabMin = titleLine ? titleLine.yc + 40 * u : 80 * u;
+    const tabLine = topLines.find((l) => l.yc > tabMin && l.yc < 285 * u &&
+      /本日|今週|毎日|毎週|日ラン|週ラン|日寄|週寄|Daily|Weekly|當日|本週|每日|每週|Harian|Mingguan/i.test(l.text));
     let tabY = tabLine ? tabLine.yc : titleLine ? titleLine.yc + 103 * u : 232 * u;
     if (tabLine && titleLine && tabLine.yc <= titleLine.yc) tabY = titleLine.yc + 103 * u;
     this.debug.tabY = tabY;
